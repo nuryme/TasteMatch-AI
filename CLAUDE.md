@@ -1,6 +1,6 @@
 # TasteMatch AI
 
-> Single-restaurant AI-powered restaurant platform. Demo brand: **Saffron House**. Portfolio build, production quality, all free tiers, Stripe test mode.
+> Single-restaurant AI-powered restaurant platform website. Demo brand: **Saffron House**. Portfolio build, production quality, all free tiers, Stripe test mode.
 > Frontend detail → `client/CLAUDE.md` · Backend detail → `server/CLAUDE.md`.
 
 ## Product Summary
@@ -65,7 +65,7 @@ Hero sections: content **vertically centered** (`display:flex; align-items:cente
 
 - [x] 1. Scaffold — monorepo, Vite client, Express server, Vercel configs, cached Mongo connection, ALL Mongoose models
 - [x] 2. Auth — Firebase → JWT cookie flow, guards, login/register
-- [ ] 3. Menu core — categories + menu CRUD, Cloudinary signed upload, seed script, filtered GET /menu
+- [x] 3. Menu core — categories + menu CRUD, Cloudinary signed upload, seed script, filtered GET /menu
 - [ ] 4. Public site — layout, Home, Menu + filters, Dish detail (skeletons + image rules from day one)
 - [ ] 5. Cart + Checkout + Orders — Stripe Payment Element, webhook, status flow, admin orders board
 - [ ] 6. AI layer — gemini.service + cache + limiter + fallbacks; wizard, search, upsell, summaries, personalized home

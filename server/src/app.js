@@ -6,6 +6,8 @@ import cookieParser from 'cookie-parser'
 import { connectDB } from './config/db.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import authRoutes from './routes/auth.js'
+import categoryRoutes from './routes/categories.js'
+import menuRoutes from './routes/menu.js'
 
 const app = express()
 
@@ -28,6 +30,8 @@ app.use(async (req, res, next) => {
 app.get('/api/health', (req, res) => res.json({ status: 'ok', uptime: process.uptime() }))
 
 app.use('/api/auth', authRoutes)
+app.use('/api/categories', categoryRoutes)
+app.use('/api/menu', menuRoutes)
 
 app.use(errorHandler)
 

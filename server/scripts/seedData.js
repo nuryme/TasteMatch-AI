@@ -1,0 +1,73 @@
+// Placeholder photography (picsum, deterministic per slug) — swap for the AI-generated
+// brand photography set (client/CLAUDE.md imagery spec) before any real demo/deploy.
+const img = (slug) => `https://picsum.photos/seed/tastematch-${slug}/800/600`
+
+export const categories = [
+  { name: 'Starters', slug: 'starters', sortOrder: 1 },
+  { name: 'Soups & Salads', slug: 'soups-salads', sortOrder: 2 },
+  { name: 'Rice & Biryani', slug: 'rice-biryani', sortOrder: 3 },
+  { name: 'Curries & Mains', slug: 'curries-mains', sortOrder: 4 },
+  { name: 'Burgers & Sandwiches', slug: 'burgers-sandwiches', sortOrder: 5 },
+  { name: 'Pizza & Pasta', slug: 'pizza-pasta', sortOrder: 6 },
+  { name: 'Desserts', slug: 'desserts', sortOrder: 7 },
+  { name: 'Drinks', slug: 'drinks', sortOrder: 8 },
+]
+
+// categorySlug resolves to a real categoryId in seed.js; images/slug/stats filled in there.
+export const menuItems = [
+  // Starters
+  { categorySlug: 'starters', name: 'Crispy Vegetable Samosas', description: 'Hand-folded pastry, spiced potato & pea filling, tamarind chutney.', price: 6.5, ingredients: ['potato', 'peas', 'pastry', 'cumin', 'tamarind'], allergens: ['gluten'], spiceLevel: 1, calories: 220, proteinGrams: 5, dietTags: ['vegetarian', 'halal'], mealTypes: ['snack', 'lunch', 'dinner'], isChefsPick: true },
+  { categorySlug: 'starters', name: 'Chicken Seekh Kebab', description: 'Char-grilled minced chicken skewers, yogurt-mint marinade.', price: 8, ingredients: ['chicken', 'yogurt', 'mint', 'garam masala'], allergens: ['dairy'], spiceLevel: 2, calories: 260, proteinGrams: 24, dietTags: ['halal', 'high-protein'], mealTypes: ['lunch', 'dinner'], isSignature: true },
+  { categorySlug: 'starters', name: 'Golden Fried Calamari', description: 'Lightly battered squid rings, chili-lime aioli.', price: 9.5, ingredients: ['squid', 'flour', 'chili', 'lime'], allergens: ['seafood', 'gluten'], spiceLevel: 1, calories: 310, proteinGrams: 18, dietTags: [], mealTypes: ['dinner'] },
+  { categorySlug: 'starters', name: 'Falafel Bites with Tahini', description: 'Crisp chickpea falafel, house tahini dip.', price: 7, ingredients: ['chickpeas', 'parsley', 'tahini', 'sesame'], allergens: ['soy'], spiceLevel: 0, calories: 240, proteinGrams: 9, dietTags: ['vegan', 'gluten-free'], mealTypes: ['snack', 'lunch'] },
+  { categorySlug: 'starters', name: 'Spiced Lamb Chops (Mini)', description: 'Char-grilled lamb chops, cumin-chili crust.', price: 11, ingredients: ['lamb', 'cumin', 'chili', 'garlic'], allergens: [], spiceLevel: 2, calories: 340, proteinGrams: 26, dietTags: ['halal', 'high-protein'], mealTypes: ['dinner'], isSeasonal: true },
+
+  // Soups & Salads
+  { categorySlug: 'soups-salads', name: 'Roasted Tomato Lentil Soup', description: 'Red lentils, roasted tomato, cumin.', price: 5.5, ingredients: ['lentils', 'tomato', 'cumin'], allergens: [], spiceLevel: 1, calories: 180, proteinGrams: 10, dietTags: ['vegan', 'gluten-free', 'low-calorie'], mealTypes: ['lunch', 'dinner'] },
+  { categorySlug: 'soups-salads', name: 'Classic Caesar Salad', description: 'Romaine, parmesan, garlic croutons, Caesar dressing.', price: 8.5, ingredients: ['romaine', 'parmesan', 'croutons', 'egg'], allergens: ['dairy', 'gluten', 'eggs'], spiceLevel: 0, calories: 350, proteinGrams: 12, dietTags: ['vegetarian'], mealTypes: ['lunch'] },
+  { categorySlug: 'soups-salads', name: 'Mango Avocado Salad', description: 'Mango, avocado, red onion, lime dressing.', price: 8, ingredients: ['mango', 'avocado', 'red onion', 'lime'], allergens: [], spiceLevel: 0, calories: 210, proteinGrams: 4, dietTags: ['vegan', 'gluten-free', 'low-calorie'], mealTypes: ['lunch', 'snack'], isChefsPick: true },
+  { categorySlug: 'soups-salads', name: 'Chicken & Sweetcorn Soup', description: 'Shredded chicken, sweetcorn, egg-drop broth.', price: 6, ingredients: ['chicken', 'sweetcorn', 'egg'], allergens: ['eggs'], spiceLevel: 0, calories: 220, proteinGrams: 18, dietTags: ['halal', 'high-protein'], mealTypes: ['lunch', 'dinner'] },
+  { categorySlug: 'soups-salads', name: 'Halal Beef Shorba', description: 'Slow-simmered beef broth, warming spice blend.', price: 7.5, ingredients: ['beef', 'onion', 'garam masala'], allergens: [], spiceLevel: 2, calories: 240, proteinGrams: 22, dietTags: ['halal', 'high-protein'], mealTypes: ['dinner'], isSignature: true },
+
+  // Rice & Biryani
+  { categorySlug: 'rice-biryani', name: 'Chicken Biryani', description: 'Fragrant basmati, slow-cooked chicken, saffron, fried onions.', price: 13, ingredients: ['chicken', 'basmati rice', 'saffron', 'yogurt'], allergens: ['dairy'], spiceLevel: 2, calories: 620, proteinGrams: 34, dietTags: ['halal', 'high-protein'], mealTypes: ['lunch', 'dinner'], isSignature: true },
+  { categorySlug: 'rice-biryani', name: 'Beef Tehari', description: 'Bangladeshi-style beef pilaf, potato, whole spices.', price: 14, ingredients: ['beef', 'rice', 'potato', 'whole spices'], allergens: [], spiceLevel: 2, calories: 650, proteinGrams: 32, dietTags: ['halal', 'high-protein'], mealTypes: ['dinner'], isChefsPick: true },
+  { categorySlug: 'rice-biryani', name: 'Vegetable Pulao', description: 'Basmati rice, seasonal vegetables, whole spice tempering.', price: 10, ingredients: ['basmati rice', 'carrot', 'peas', 'whole spices'], allergens: [], spiceLevel: 1, calories: 420, proteinGrams: 8, dietTags: ['vegetarian', 'vegan', 'gluten-free'], mealTypes: ['lunch', 'dinner'] },
+  { categorySlug: 'rice-biryani', name: 'Prawn Biryani', description: 'Basmati rice, tiger prawns, coastal spice blend.', price: 15.5, ingredients: ['prawns', 'basmati rice', 'coconut', 'chili'], allergens: ['seafood'], spiceLevel: 3, calories: 590, proteinGrams: 30, dietTags: ['halal', 'high-protein'], mealTypes: ['dinner'], isSeasonal: true },
+  { categorySlug: 'rice-biryani', name: 'Kacchi Biryani (Mutton)', description: 'Marinated mutton and rice, dum-cooked in sealed pot.', price: 16, ingredients: ['mutton', 'basmati rice', 'yogurt', 'saffron'], allergens: ['dairy'], spiceLevel: 2, calories: 700, proteinGrams: 36, dietTags: ['halal', 'high-protein'], mealTypes: ['dinner'], isChefsPick: true },
+
+  // Curries & Mains
+  { categorySlug: 'curries-mains', name: 'Butter Chicken', description: 'Tandoori chicken in a velvety tomato-butter sauce.', price: 14.5, ingredients: ['chicken', 'tomato', 'butter', 'cream'], allergens: ['dairy'], spiceLevel: 1, calories: 540, proteinGrams: 30, dietTags: ['halal'], mealTypes: ['dinner'], isSignature: true },
+  { categorySlug: 'curries-mains', name: 'Fish Curry (Rui Mach)', description: 'Freshwater fish in a mustard-turmeric curry.', price: 15, ingredients: ['fish', 'mustard', 'turmeric'], allergens: ['seafood'], spiceLevel: 2, calories: 430, proteinGrams: 28, dietTags: ['halal', 'gluten-free'], mealTypes: ['dinner'] },
+  { categorySlug: 'curries-mains', name: 'Chickpea & Spinach Curry (Chana Saag)', description: 'Chickpeas and spinach in a ginger-garlic curry.', price: 11, ingredients: ['chickpeas', 'spinach', 'ginger', 'garlic'], allergens: [], spiceLevel: 2, calories: 380, proteinGrams: 16, dietTags: ['vegan', 'gluten-free', 'high-protein'], mealTypes: ['lunch', 'dinner'] },
+  { categorySlug: 'curries-mains', name: 'Beef Bhuna', description: 'Slow-fried beef in a thick, dark spice reduction.', price: 15.5, ingredients: ['beef', 'onion', 'chili', 'whole spices'], allergens: [], spiceLevel: 3, calories: 590, proteinGrams: 34, dietTags: ['halal', 'high-protein'], mealTypes: ['dinner'], isChefsPick: true },
+  { categorySlug: 'curries-mains', name: 'Grilled Salmon with Lemon Herb Sauce', description: 'Pan-seared salmon, lemon-herb butter sauce.', price: 21, ingredients: ['salmon', 'lemon', 'herbs'], allergens: ['seafood'], spiceLevel: 0, calories: 460, proteinGrams: 38, dietTags: ['gluten-free', 'high-protein', 'low-calorie'], mealTypes: ['dinner'], isSeasonal: true },
+
+  // Burgers & Sandwiches
+  { categorySlug: 'burgers-sandwiches', name: 'Classic Halal Beef Burger', description: 'Halal beef patty, cheddar, house sauce, brioche bun.', price: 10.5, ingredients: ['beef', 'cheddar', 'brioche bun'], allergens: ['dairy', 'gluten'], spiceLevel: 1, calories: 620, proteinGrams: 28, dietTags: ['halal'], mealTypes: ['lunch', 'dinner'], isSignature: true },
+  { categorySlug: 'burgers-sandwiches', name: 'Crispy Chicken Sandwich', description: 'Buttermilk-fried chicken, pickles, spiced mayo.', price: 9.5, ingredients: ['chicken', 'buttermilk', 'brioche bun'], allergens: ['gluten', 'dairy'], spiceLevel: 1, calories: 580, proteinGrams: 26, dietTags: ['halal'], mealTypes: ['lunch'] },
+  { categorySlug: 'burgers-sandwiches', name: 'Grilled Veggie & Halloumi Wrap', description: 'Grilled vegetables, halloumi, garlic yogurt.', price: 9, ingredients: ['halloumi', 'zucchini', 'pepper', 'tortilla'], allergens: ['dairy', 'gluten'], spiceLevel: 0, calories: 460, proteinGrams: 16, dietTags: ['vegetarian'], mealTypes: ['lunch', 'snack'] },
+  { categorySlug: 'burgers-sandwiches', name: 'Spicy Lamb Kofta Wrap', description: 'Spiced lamb kofta, tahini, pickled onion.', price: 10, ingredients: ['lamb', 'tahini', 'tortilla'], allergens: ['gluten', 'soy'], spiceLevel: 2, calories: 560, proteinGrams: 24, dietTags: ['halal'], mealTypes: ['lunch', 'dinner'] },
+  { categorySlug: 'burgers-sandwiches', name: 'Fish Fillet Burger', description: 'Crispy fish fillet, tartare sauce, brioche bun.', price: 10, ingredients: ['fish', 'brioche bun', 'tartare sauce'], allergens: ['seafood', 'gluten', 'dairy'], spiceLevel: 1, calories: 520, proteinGrams: 22, dietTags: [], mealTypes: ['lunch', 'dinner'] },
+
+  // Pizza & Pasta
+  { categorySlug: 'pizza-pasta', name: 'Margherita Pizza', description: 'San Marzano tomato, fresh mozzarella, basil.', price: 12, ingredients: ['tomato', 'mozzarella', 'basil', 'dough'], allergens: ['dairy', 'gluten'], spiceLevel: 0, calories: 640, proteinGrams: 22, dietTags: ['vegetarian'], mealTypes: ['dinner'] },
+  { categorySlug: 'pizza-pasta', name: 'Chicken Tikka Pizza', description: 'Tandoori chicken, red onion, mint yogurt drizzle.', price: 14, ingredients: ['chicken', 'mozzarella', 'yogurt', 'dough'], allergens: ['dairy', 'gluten'], spiceLevel: 2, calories: 700, proteinGrams: 30, dietTags: ['halal'], mealTypes: ['dinner'], isChefsPick: true },
+  { categorySlug: 'pizza-pasta', name: 'Creamy Mushroom Alfredo Pasta', description: 'Fettuccine, wild mushroom, parmesan cream sauce.', price: 13, ingredients: ['fettuccine', 'mushroom', 'parmesan', 'cream'], allergens: ['dairy', 'gluten'], spiceLevel: 0, calories: 680, proteinGrams: 18, dietTags: ['vegetarian'], mealTypes: ['dinner'] },
+  { categorySlug: 'pizza-pasta', name: 'Spicy Arrabbiata Pasta', description: 'Penne, fiery tomato-chili sauce, garlic, basil.', price: 12.5, ingredients: ['penne', 'tomato', 'chili', 'garlic'], allergens: ['gluten'], spiceLevel: 3, calories: 520, proteinGrams: 14, dietTags: ['vegan'], mealTypes: ['dinner'] },
+  { categorySlug: 'pizza-pasta', name: 'BBQ Beef Pizza', description: 'Halal beef, smoky BBQ sauce, red onion, mozzarella.', price: 15, ingredients: ['beef', 'mozzarella', 'bbq sauce', 'dough'], allergens: ['dairy', 'gluten'], spiceLevel: 1, calories: 720, proteinGrams: 32, dietTags: ['halal'], mealTypes: ['dinner'], isSignature: true },
+
+  // Desserts
+  { categorySlug: 'desserts', name: 'Gulab Jamun', description: 'Warm milk dumplings soaked in rose-cardamom syrup.', price: 5, ingredients: ['milk powder', 'flour', 'rose water', 'cardamom'], allergens: ['dairy', 'gluten'], spiceLevel: 0, calories: 300, proteinGrams: 5, dietTags: ['vegetarian'], mealTypes: ['dessert'], isSignature: true },
+  { categorySlug: 'desserts', name: 'Mango Sticky Rice', description: 'Coconut sticky rice, fresh mango, toasted peanuts.', price: 6.5, ingredients: ['sticky rice', 'coconut milk', 'mango', 'peanuts'], allergens: ['peanuts'], spiceLevel: 0, calories: 340, proteinGrams: 6, dietTags: ['vegan', 'gluten-free'], mealTypes: ['dessert'], isChefsPick: true },
+  { categorySlug: 'desserts', name: 'Chocolate Lava Cake', description: 'Warm dark chocolate cake, molten center, vanilla ice cream.', price: 7, ingredients: ['chocolate', 'flour', 'egg', 'butter'], allergens: ['dairy', 'eggs', 'gluten'], spiceLevel: 0, calories: 420, proteinGrams: 6, dietTags: ['vegetarian'], mealTypes: ['dessert'] },
+  { categorySlug: 'desserts', name: 'Pistachio Kulfi', description: 'Dense, creamy pistachio-cardamom frozen dessert.', price: 5.5, ingredients: ['milk', 'pistachio', 'cardamom'], allergens: ['dairy'], spiceLevel: 0, calories: 260, proteinGrams: 7, dietTags: ['vegetarian', 'gluten-free'], mealTypes: ['dessert'], isSeasonal: true },
+  { categorySlug: 'desserts', name: 'Baklava Trio', description: 'Layered filo pastry, honey syrup, mixed nuts.', price: 6, ingredients: ['filo pastry', 'honey', 'nuts', 'butter'], allergens: ['gluten', 'dairy'], spiceLevel: 0, calories: 380, proteinGrams: 6, dietTags: ['vegetarian'], mealTypes: ['dessert'] },
+
+  // Drinks
+  { categorySlug: 'drinks', name: 'Mango Lassi', description: 'Yogurt, fresh mango, a touch of cardamom.', price: 4.5, ingredients: ['yogurt', 'mango', 'cardamom'], allergens: ['dairy'], spiceLevel: 0, calories: 220, proteinGrams: 6, dietTags: ['vegetarian', 'gluten-free'], mealTypes: ['breakfast', 'drinks'] },
+  { categorySlug: 'drinks', name: 'Fresh Lemon Mint Cooler', description: 'Lemon, mint, soda, a hint of black salt.', price: 3.5, ingredients: ['lemon', 'mint', 'soda'], allergens: [], spiceLevel: 0, calories: 60, proteinGrams: 0, dietTags: ['vegan', 'gluten-free', 'low-calorie'], mealTypes: ['drinks'], isChefsPick: true },
+  { categorySlug: 'drinks', name: 'Masala Chai', description: 'Black tea simmered with warming whole spices and milk.', price: 3, ingredients: ['black tea', 'milk', 'cardamom', 'ginger'], allergens: ['dairy'], spiceLevel: 1, calories: 90, proteinGrams: 2, dietTags: ['vegetarian', 'gluten-free'], mealTypes: ['breakfast', 'drinks'] },
+  { categorySlug: 'drinks', name: 'Rose Falooda', description: 'Rose syrup, vermicelli, basil seeds, milk, ice cream.', price: 5.5, ingredients: ['rose syrup', 'vermicelli', 'milk', 'basil seeds'], allergens: ['dairy', 'gluten'], spiceLevel: 0, calories: 310, proteinGrams: 5, dietTags: ['vegetarian'], mealTypes: ['drinks'], isSignature: true },
+  { categorySlug: 'drinks', name: 'Sparkling Berry Lemonade', description: 'Mixed berries, lemon, soda water.', price: 4, ingredients: ['berries', 'lemon', 'soda'], allergens: [], spiceLevel: 0, calories: 70, proteinGrams: 0, dietTags: ['vegan', 'gluten-free', 'low-calorie'], mealTypes: ['drinks'] },
+].map((item) => ({ ...item, images: [img(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'))] }))
