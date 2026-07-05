@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { useCategories, useMenuItems } from '../api/menu.js'
 import { useAiSearch } from '../api/ai.js'
 
@@ -31,7 +32,7 @@ function DishCard({ item }) {
         {item.dietTags?.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
             {item.dietTags.slice(0, 3).map((tag) => (
-              <span key={tag} className="rounded-full bg-sage/15 px-2.5 py-1 text-xs text-sage">
+              <span key={tag} className="rounded-full bg-sage/15 px-2.5 py-1 text-xs text-[#93A18A]">
                 {tag}
               </span>
             ))}
@@ -55,7 +56,7 @@ function FilterPanel({ filters, setFilters }) {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-sm uppercase tracking-wide text-cream/50">Diet</h3>
+        <h2 className="text-sm uppercase tracking-wide text-cream/50">Diet</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {DIET_TAGS.map((tag) => (
             <button
@@ -70,7 +71,7 @@ function FilterPanel({ filters, setFilters }) {
       </div>
 
       <div>
-        <h3 className="text-sm uppercase tracking-wide text-cream/50">Exclude allergens</h3>
+        <h2 className="text-sm uppercase tracking-wide text-cream/50">Exclude allergens</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {ALLERGENS.map((a) => (
             <button
@@ -85,10 +86,11 @@ function FilterPanel({ filters, setFilters }) {
       </div>
 
       <div>
-        <h3 className="text-sm uppercase tracking-wide text-cream/50">Max spice</h3>
+        <h2 className="text-sm uppercase tracking-wide text-cream/50">Max spice</h2>
         <select
           value={filters.spiceMax}
           onChange={(e) => setFilters((f) => ({ ...f, spiceMax: e.target.value }))}
+          aria-label="Max spice level"
           className="mt-3 w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm"
         >
           <option value="">Any</option>
@@ -100,13 +102,14 @@ function FilterPanel({ filters, setFilters }) {
       </div>
 
       <div>
-        <h3 className="text-sm uppercase tracking-wide text-cream/50">Max price</h3>
+        <h2 className="text-sm uppercase tracking-wide text-cream/50">Max price</h2>
         <input
           type="number"
           min="0"
           value={filters.maxPrice}
           onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
           placeholder="Any"
+          aria-label="Max price"
           className="mt-3 w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm placeholder:text-cream/40"
         />
       </div>
@@ -151,8 +154,26 @@ export default function Menu() {
   const { data: allItems = [], isLoading } = useMenuItems(queryParams)
   const items = aiResult ? allItems.filter((i) => aiResult.matchIds.includes(i._id)) : allItems
 
+  const menuJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Menu',
+    name: 'Saffron House Menu',
+    hasMenuSection: categories.map((c) => ({
+      '@type': 'MenuSection',
+      name: c.name,
+      hasMenuItem: allItems
+        .filter((i) => (i.categoryId?._id || i.categoryId) === c._id)
+        .map((i) => ({ '@type': 'MenuItem', name: i.name, description: i.description, offers: { '@type': 'Offer', price: i.price, priceCurrency: 'USD' } })),
+    })),
+  }
+
   return (
     <main className="mx-auto max-w-6xl px-6 py-16">
+      <Helmet>
+        <title>Menu — Saffron House</title>
+        <meta name="description" content="Browse the full Saffron House menu — halal-friendly fusion dishes, filterable by diet, spice, and allergens." />
+        <script type="application/ld+json">{JSON.stringify(menuJsonLd)}</script>
+      </Helmet>
       <p className="text-sm uppercase tracking-[0.3em] text-saffron">Saffron House</p>
       <h1 className="mt-2 font-display text-4xl md:text-5xl">Our Menu</h1>
 
@@ -163,7 +184,7 @@ export default function Menu() {
         placeholder="Ask for anything — e.g. 'something light and spicy'"
         className="mt-8 w-full max-w-md rounded-full border border-cream/20 bg-ink-soft px-5 py-3 text-sm placeholder:text-cream/40"
       />
-      {aiSearch.isPending && <p className="mt-2 text-xs text-cream/40">Thinking…</p>}
+      {aiSearch.isPending && <p className="mt-2 text-xs text-cream/60">Thinking…</p>}
       {aiResult && !aiSearch.isPending && <p className="mt-2 text-xs text-sage">{aiResult.interpretation}</p>}
 
       <div className="mt-6 flex flex-wrap gap-2">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   useCategories,
   useAdminMenuItems,
@@ -63,6 +63,14 @@ function MenuItemDrawer({ item, categories, onClose }) {
   const createItem = useCreateMenuItem()
   const updateItem = useUpdateMenuItem()
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+
   const toggleArray = (key, value) =>
     setForm((f) => ({ ...f, [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value] }))
 
@@ -119,6 +127,9 @@ function MenuItemDrawer({ item, categories, onClose }) {
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label={item?._id ? 'Edit dish' : 'New dish'}
         className="h-full w-full max-w-md space-y-4 overflow-y-auto bg-ink-soft p-6"
       >
         <div className="flex items-center justify-between">
@@ -147,6 +158,7 @@ function MenuItemDrawer({ item, categories, onClose }) {
           required
           value={form.categoryId}
           onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}
+          aria-label="Category"
           className="w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm"
         >
           <option value="">Select category</option>
@@ -170,7 +182,7 @@ function MenuItemDrawer({ item, categories, onClose }) {
 
         <div>
           <input type="file" accept="image/*" onChange={handleUpload} className="text-xs text-cream/60" />
-          {uploading && <p className="mt-1 text-xs text-cream/40">Uploading…</p>}
+          {uploading && <p className="mt-1 text-xs text-cream/60">Uploading…</p>}
           {form.images[0] && <img src={form.images[0]} alt="" className="mt-2 h-24 w-24 rounded-lg object-cover" />}
         </div>
 
@@ -199,6 +211,7 @@ function MenuItemDrawer({ item, categories, onClose }) {
           <select
             value={form.spiceLevel}
             onChange={(e) => setForm((f) => ({ ...f, spiceLevel: e.target.value }))}
+            aria-label="Spice level"
             className="w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm"
           >
             <option value={0}>Mild</option>

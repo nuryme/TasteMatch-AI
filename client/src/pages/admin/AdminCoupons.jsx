@@ -46,6 +46,7 @@ export default function AdminCoupons() {
         <select
           value={form.type}
           onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}
+          aria-label="Discount type"
           className="rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm"
         >
           <option value="percent">% off</option>

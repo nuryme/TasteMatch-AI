@@ -1,8 +1,19 @@
 import { Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { useMenuItems } from '../api/menu.js'
 import { useHomeRecommendation } from '../api/ai.js'
 import { useReviews } from '../api/reviews.js'
 import { useAuth } from '../context/AuthProvider.jsx'
+
+const restaurantJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: 'Saffron House',
+  servesCuisine: 'Halal-friendly fusion',
+  address: { '@type': 'PostalAddress', streetAddress: '123 Saffron Lane', addressLocality: 'City' },
+  telephone: '(555) 019-2837',
+  openingHours: 'Mo-Su 11:00-23:00',
+}
 
 function DishStrip({ title, items }) {
   if (!items.length) return null
@@ -73,7 +84,7 @@ function ReviewHighlights() {
           <div key={r._id} className="rounded-xl border border-cream/10 bg-ink-soft p-6">
             <span className="text-saffron">{'★'.repeat(r.rating)}</span>
             <p className="mt-3 text-cream/80">&ldquo;{r.text}&rdquo;</p>
-            <p className="mt-3 text-sm text-cream/40">{r.userId?.name || 'Guest'}</p>
+            <p className="mt-3 text-sm text-cream/60">{r.userId?.name || 'Guest'}</p>
           </div>
         ))}
       </div>
@@ -87,6 +98,20 @@ export default function Home() {
 
   return (
     <main>
+      <Helmet>
+        <title>Saffron House — Modern Halal-Friendly Fusion</title>
+        <meta
+          name="description"
+          content="Saffron House — modern halal-friendly fusion. Find your perfect meal with our AI food assistant."
+        />
+        <meta property="og:title" content="Saffron House" />
+        <meta
+          property="og:description"
+          content="Modern halal-friendly fusion. Our AI food assistant finds the perfect dish for your craving, budget, and diet."
+        />
+        <meta property="og:type" content="restaurant.restaurant" />
+        <script type="application/ld+json">{JSON.stringify(restaurantJsonLd)}</script>
+      </Helmet>
       <div className="flex min-h-[calc(100vh-5rem)] items-center">
         <section className="mx-auto max-w-3xl px-6 py-24">
           <p className="mb-6 text-sm uppercase tracking-[0.3em] text-saffron">Saffron House</p>

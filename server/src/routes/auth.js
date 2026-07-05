@@ -7,6 +7,7 @@ import Coupon from '../models/Coupon.js'
 import { verifyToken } from '../middleware/verifyToken.js'
 import { validate } from '../middleware/validate.js'
 import { generateCouponCode } from '../utils/couponCode.js'
+import { authRateLimit } from '../middleware/rateLimit.js'
 
 async function issueBirthdayCoupon(user) {
   if (!user.birthday) return null
@@ -28,6 +29,7 @@ async function issueBirthdayCoupon(user) {
 }
 
 const router = Router()
+router.use(authRateLimit)
 const isProd = process.env.NODE_ENV === 'production'
 const SESSION_MS = 5 * 60 * 60 * 1000 // re-minted on every page load (see AuthProvider), so 5h is just the idle ceiling
 const cookieOpts = {
@@ -37,9 +39,10 @@ const cookieOpts = {
   maxAge: SESSION_MS,
 }
 
-router.post('/jwt', async (req, res, next) => {
-  const { idToken, referralCode } = req.body || {}
-  if (!idToken) return res.status(400).json({ message: 'idToken required' })
+const jwtBodySchema = z.object({ idToken: z.string().min(1), referralCode: z.string().optional() })
+
+router.post('/jwt', validate(jwtBodySchema), async (req, res, next) => {
+  const { idToken, referralCode } = req.body
 
   let decoded
   try {

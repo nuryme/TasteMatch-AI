@@ -74,5 +74,5 @@ Hero sections: content **vertically centered** (`display:flex; align-items:cente
 - [x] 9. Loyalty & coupons — earn on webhook, redeem, birthday + referral, checkout validation
 - [x] 10. Analytics — aggregation endpoints + dashboard charts
 - [x] 11. Settings/AI dashboard — toggles, rules editor, cache clear
-- [ ] 12. Hardening — zod sweep, security audit, SEO/JSON-LD, a11y, Lighthouse, bundle analysis
+- [x] 12. Hardening — zod sweep, security audit, SEO/JSON-LD, a11y, Lighthouse, bundle analysis
 - [ ] 13. Deploy — Vercel ×2, env vars, Stripe webhook URL, Atlas access

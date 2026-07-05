@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../context/CartProvider.jsx'
@@ -7,6 +8,17 @@ const MotionAside = motion.aside
 
 export default function CartDrawer() {
   const { items, isOpen, close, updateQty, removeItem, subtotal } = useCart()
+  const closeButtonRef = useRef(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    closeButtonRef.current?.focus()
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') close()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, close])
 
   return (
     <AnimatePresence>
@@ -24,11 +36,14 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'tween', duration: 0.25 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Your cart"
             className="fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-ink-soft"
           >
             <div className="flex items-center justify-between border-b border-cream/10 px-6 py-5">
               <h2 className="font-display text-xl">Your cart</h2>
-              <button onClick={close} aria-label="Close cart" className="text-cream/60 hover:text-cream">
+              <button ref={closeButtonRef} onClick={close} aria-label="Close cart" className="text-cream/60 hover:text-cream">
                 ✕
               </button>
             </div>

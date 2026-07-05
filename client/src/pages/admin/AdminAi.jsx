@@ -41,7 +41,7 @@ export default function AdminAi() {
       </div>
 
       <h2 className="mt-8 text-sm uppercase tracking-wide text-cream/50">Owner rules for the AI</h2>
-      <p className="mt-1 text-xs text-cream/40">
+      <p className="mt-1 text-xs text-cream/60">
         Free-text guidance injected into every recommendation/search prompt (e.g. "always suggest the soup in winter").
       </p>
       <textarea

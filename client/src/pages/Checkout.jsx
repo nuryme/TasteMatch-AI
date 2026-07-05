@@ -134,6 +134,7 @@ export default function Checkout() {
               <select
                 value={reservationId}
                 onChange={(e) => setReservationId(e.target.value)}
+                aria-label="Link to a reservation"
                 className="mt-3 w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm"
               >
                 <option value="">No reservation</option>
@@ -163,7 +164,7 @@ export default function Checkout() {
               placeholder="Coupon code"
               className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
             />
-            {validateCoupon.isPending && <p className="mt-2 text-xs text-cream/40">Checking…</p>}
+            {validateCoupon.isPending && <p className="mt-2 text-xs text-cream/60">Checking…</p>}
             {couponResult && !validateCoupon.isPending && (
               <p className={`mt-2 text-xs ${couponResult.valid ? 'text-sage' : 'text-red-400'}`}>
                 {couponResult.valid ? `$${couponResult.discount.toFixed(2)} off applied` : couponResult.message}

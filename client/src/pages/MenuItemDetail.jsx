@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { useMenuItem, useMenuItems } from '../api/menu.js'
 import { useUpsell, useReviewSummary } from '../api/ai.js'
 import { useReviews } from '../api/reviews.js'
@@ -52,7 +53,7 @@ function ReviewsSection({ menuItemId }) {
             <li key={r._id} className="border-b border-cream/10 pb-4">
               <div className="flex items-center justify-between">
                 <span className="text-saffron">{'★'.repeat(r.rating)}</span>
-                <span className="text-xs text-cream/40">{r.userId?.name || 'Guest'}</span>
+                <span className="text-xs text-cream/60">{r.userId?.name || 'Guest'}</span>
               </div>
               {r.text && <p className="mt-1 text-sm text-cream/70">{r.text}</p>}
             </li>
@@ -155,8 +156,26 @@ export default function MenuItemDetail() {
     setTimeout(() => setAdded(false), 2000)
   }
 
+  const itemJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'MenuItem',
+    name: item.name,
+    description: item.description,
+    image: item.images?.[0],
+    offers: { '@type': 'Offer', price: item.price, priceCurrency: 'USD' },
+  }
+
   return (
     <main className="mx-auto max-w-4xl px-6 py-16">
+      <Helmet>
+        <title>{item.name} — Saffron House</title>
+        <meta name="description" content={item.description} />
+        <meta property="og:title" content={`${item.name} — Saffron House`} />
+        <meta property="og:description" content={item.description} />
+        <meta property="og:type" content="og:product" />
+        {item.images?.[0] && <meta property="og:image" content={item.images[0]} />}
+        <script type="application/ld+json">{JSON.stringify(itemJsonLd)}</script>
+      </Helmet>
       <Link to="/menu" className="text-sm text-cream/60 hover:text-cream">
         ← Back to menu
       </Link>
@@ -171,7 +190,7 @@ export default function MenuItemDetail() {
 
       <div className="mt-6 flex flex-wrap gap-2">
         {item.dietTags?.map((tag) => (
-          <span key={tag} className="rounded-full bg-sage/15 px-3 py-1 text-xs text-sage">
+          <span key={tag} className="rounded-full bg-sage/15 px-3 py-1 text-xs text-[#93A18A]">
             {tag}
           </span>
         ))}

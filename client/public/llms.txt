@@ -1,0 +1,11 @@
+# Saffron House
+
+Modern halal-friendly fusion restaurant. Browse the menu, get AI-powered dish
+recommendations, order online for delivery or pickup, and book a table.
+
+## Pages
+
+- [Menu](/menu): Full dish list, filterable by diet, spice, allergens, and price.
+- [AI Food Assistant](/assistant): Guided wizard for personalized dish recommendations.
+- [About](/about): Restaurant story and values.
+- [Reservations](/reserve): Book a table online.

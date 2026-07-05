@@ -42,6 +42,7 @@ export default function AdminOrders() {
                     <select
                       value={order.status}
                       onChange={(e) => updateStatus.mutate({ id: order._id, status: e.target.value })}
+                      aria-label={`Status for order ${order.orderNumber}`}
                       className="rounded-lg border border-cream/20 bg-ink px-2 py-1 text-xs capitalize"
                     >
                       {STATUSES.map((s) => (

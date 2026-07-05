@@ -31,7 +31,7 @@ export default function AdminReservations() {
                 </td>
                 <td className="py-3 pr-4">
                   {r.name}
-                  <div className="text-xs text-cream/40">{r.phone}</div>
+                  <div className="text-xs text-cream/60">{r.phone}</div>
                 </td>
                 <td className="py-3 pr-4">{r.guests}</td>
                 <td className="py-3 pr-4 max-w-xs truncate text-cream/50">{r.specialRequests}</td>
@@ -39,6 +39,7 @@ export default function AdminReservations() {
                   <select
                     value={r.status}
                     onChange={(e) => updateStatus.mutate({ id: r._id, status: e.target.value })}
+                    aria-label={`Status for ${r.name}'s reservation`}
                     className="rounded-lg border border-cream/20 bg-ink px-2 py-1 text-xs capitalize"
                   >
                     {STATUSES.map((s) => (
