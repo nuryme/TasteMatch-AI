@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { createBrowserRouter } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import Home from './pages/Home.jsx'
 import { RequireAuth, RequireAdmin } from './components/guards.jsx'
@@ -15,6 +15,7 @@ const MenuItemDetail = lazy(() => import('./pages/MenuItemDetail.jsx'))
 const Checkout = lazy(() => import('./pages/Checkout.jsx'))
 const Assistant = lazy(() => import('./features/ai-assistant/Assistant.jsx'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'))
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
 const AdminReservations = lazy(() => import('./pages/admin/AdminReservations.jsx'))
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews.jsx'))
@@ -61,7 +62,7 @@ export const router = createBrowserRouter([
       </RequireAdmin>,
     ),
     children: [
-      { index: true, element: <Navigate to="orders" replace /> },
+      { index: true, element: lazyEl(<AdminDashboard />) },
       { path: 'orders', element: lazyEl(<AdminOrders />) },
       { path: 'reservations', element: lazyEl(<AdminReservations />) },
       { path: 'reviews', element: lazyEl(<AdminReviews />) },

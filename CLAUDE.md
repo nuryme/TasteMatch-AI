@@ -72,7 +72,7 @@ Hero sections: content **vertically centered** (`display:flex; align-items:cente
 - [x] 7. Reservations — form, slots, admin queue, dine-in link
 - [x] 8. Reviews — verified-purchase, AI summary, moderation
 - [x] 9. Loyalty & coupons — earn on webhook, redeem, birthday + referral, checkout validation
-- [ ] 10. Analytics — aggregation endpoints + dashboard charts
+- [x] 10. Analytics — aggregation endpoints + dashboard charts
 - [ ] 11. Settings/AI dashboard — toggles, rules editor, cache clear
 - [ ] 12. Hardening — zod sweep, security audit, SEO/JSON-LD, a11y, Lighthouse, bundle analysis
 - [ ] 13. Deploy — Vercel ×2, env vars, Stripe webhook URL, Atlas access

@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
 const links = [
+  { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/orders', label: 'Orders' },
   { to: '/admin/reservations', label: 'Reservations' },
   { to: '/admin/reviews', label: 'Reviews' },
@@ -17,6 +18,7 @@ export default function AdminLayout() {
             <NavLink
               key={link.to}
               to={link.to}
+              end={link.end}
               className={({ isActive }) =>
                 `rounded-lg px-3 py-2 text-sm ${isActive ? 'bg-ink-soft text-saffron' : 'text-cream/70 hover:text-cream'}`
               }
