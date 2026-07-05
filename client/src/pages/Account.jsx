@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useMyOrders } from '../api/orders.js'
 import { useMyReservations } from '../api/reservations.js'
+import ReviewForm, { hasReviewedLocally } from '../features/reviews/ReviewForm.jsx'
 
 const RESERVATION_STATUS_LABEL = {
   pending: 'Pending confirmation',
@@ -26,6 +28,15 @@ export default function Account() {
   const navigate = useNavigate()
   const { data: orders = [], isLoading } = useMyOrders()
   const { data: reservations = [], isLoading: reservationsLoading } = useMyReservations()
+  const [dismissed, setDismissed] = useState(new Set())
+
+  const pendingReviews = orders
+    .filter((o) => o.status === 'completed')
+    .flatMap((o) => o.items.map((item) => ({ order: o, item })))
+    .filter(
+      ({ order, item }) =>
+        !hasReviewedLocally(order._id, item.menuItemId) && !dismissed.has(`${order._id}:${item.menuItemId}`),
+    )
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
@@ -72,6 +83,27 @@ export default function Account() {
             </li>
           ))}
         </ul>
+      )}
+
+      {pendingReviews.length > 0 && (
+        <>
+          <h2 className="mt-12 font-display text-2xl">Write a review</h2>
+          <div className="mt-4 space-y-4">
+            {pendingReviews.map(({ order, item }) => (
+              <div key={`${order._id}:${item.menuItemId}`}>
+                <p className="text-sm text-cream/50">
+                  {item.name} · {order.orderNumber}
+                </p>
+                <ReviewForm
+                  orderId={order._id}
+                  menuItemId={item.menuItemId}
+                  prompt={`How was the ${item.name}?`}
+                  onDone={() => setDismissed((prev) => new Set(prev).add(`${order._id}:${item.menuItemId}`))}
+                />
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       <h2 className="mt-12 font-display text-2xl">Your reservations</h2>

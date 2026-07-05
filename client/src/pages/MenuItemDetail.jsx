@@ -1,8 +1,67 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMenuItem, useMenuItems } from '../api/menu.js'
-import { useUpsell } from '../api/ai.js'
+import { useUpsell, useReviewSummary } from '../api/ai.js'
+import { useReviews } from '../api/reviews.js'
+import { useMyOrders } from '../api/orders.js'
+import { useAuth } from '../context/AuthProvider.jsx'
 import { useCart } from '../context/CartProvider.jsx'
+import ReviewForm, { hasReviewedLocally } from '../features/reviews/ReviewForm.jsx'
+
+function ReviewsSection({ menuItemId }) {
+  const { user } = useAuth()
+  const { data: reviews = [] } = useReviews(menuItemId)
+  const { data: summary } = useReviewSummary(menuItemId)
+  const { data: orders = [] } = useMyOrders()
+  const [dismissed, setDismissed] = useState(false)
+
+  const eligibleOrder = user
+    ? orders.find(
+        (o) =>
+          o.status === 'completed' &&
+          o.items.some((i) => String(i.menuItemId) === menuItemId) &&
+          !hasReviewedLocally(o._id, menuItemId),
+      )
+    : null
+
+  return (
+    <div className="mt-10 border-t border-cream/10 pt-8">
+      <h2 className="text-sm uppercase tracking-wide text-cream/50">Reviews</h2>
+
+      {summary?.loves?.length > 0 && (
+        <div className="mt-4 rounded-xl border border-saffron/30 bg-ink-soft p-5">
+          <p className="text-xs uppercase tracking-wide text-saffron">What customers love</p>
+          <ul className="mt-2 list-disc pl-5 text-sm text-cream/80">
+            {summary.loves.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+          {summary.complaint && <p className="mt-2 text-sm text-cream/50">Heads up: {summary.complaint}</p>}
+        </div>
+      )}
+
+      {eligibleOrder && !dismissed && (
+        <ReviewForm orderId={eligibleOrder._id} menuItemId={menuItemId} onDone={() => setDismissed(true)} />
+      )}
+
+      {reviews.length === 0 ? (
+        <p className="mt-4 text-sm text-cream/50">No reviews yet.</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {reviews.map((r) => (
+            <li key={r._id} className="border-b border-cream/10 pb-4">
+              <div className="flex items-center justify-between">
+                <span className="text-saffron">{'★'.repeat(r.rating)}</span>
+                <span className="text-xs text-cream/40">{r.userId?.name || 'Guest'}</span>
+              </div>
+              {r.text && <p className="mt-1 text-sm text-cream/70">{r.text}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
 function UpsellStrip({ menuItemId }) {
   const { data } = useUpsell(menuItemId)
@@ -176,6 +235,7 @@ export default function MenuItemDetail() {
       </div>
 
       <UpsellStrip menuItemId={item._id} />
+      <ReviewsSection menuItemId={item._id} />
     </main>
   )
 }

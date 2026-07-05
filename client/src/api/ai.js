@@ -23,6 +23,15 @@ export function useUpsell(menuItemId) {
   })
 }
 
+export function useReviewSummary(itemId) {
+  return useQuery({
+    queryKey: ['ai', 'review-summary', itemId],
+    queryFn: () => api.get('/ai/review-summary', { params: { itemId } }).then((r) => r.data),
+    enabled: Boolean(itemId),
+    staleTime: 60 * 60 * 1000,
+  })
+}
+
 export function useHomeRecommendation() {
   const { user } = useAuth()
   return useQuery({

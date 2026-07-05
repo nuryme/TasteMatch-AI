@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMenuItems } from '../api/menu.js'
 import { useHomeRecommendation } from '../api/ai.js'
+import { useReviews } from '../api/reviews.js'
 import { useAuth } from '../context/AuthProvider.jsx'
 
 function DishStrip({ title, items }) {
@@ -59,6 +60,27 @@ function PersonalizedBlock() {
   )
 }
 
+function ReviewHighlights() {
+  const { data: reviews = [] } = useReviews(null)
+  const highlights = reviews.filter((r) => r.rating >= 4 && r.text).slice(0, 3)
+  if (highlights.length === 0) return null
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+      <h2 className="font-display text-3xl md:text-4xl">What guests are saying</h2>
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
+        {highlights.map((r) => (
+          <div key={r._id} className="rounded-xl border border-cream/10 bg-ink-soft p-6">
+            <span className="text-saffron">{'★'.repeat(r.rating)}</span>
+            <p className="mt-3 text-cream/80">&ldquo;{r.text}&rdquo;</p>
+            <p className="mt-3 text-sm text-cream/40">{r.userId?.name || 'Guest'}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const { data: signature = [] } = useMenuItems({ isSignature: 'true', limit: 3 })
   const { data: chefsPicks = [] } = useMenuItems({ isChefsPick: 'true', limit: 3 })
@@ -93,6 +115,7 @@ export default function Home() {
 
       <DishStrip title="Signature dishes" items={signature} />
       <DishStrip title="Chef's picks" items={chefsPicks} />
+      <ReviewHighlights />
 
       <section className="border-t border-cream/10 bg-ink-soft/40">
         <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
