@@ -1,0 +1,165 @@
+import { useState } from 'react'
+import { Elements } from '@stripe/react-stripe-js'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { useCart } from '../context/CartProvider.jsx'
+import { useAuth } from '../context/AuthProvider.jsx'
+import { useCreateOrder } from '../api/orders.js'
+import { stripePromise } from '../lib/stripe.js'
+import PaymentForm from '../features/checkout/PaymentForm.jsx'
+
+const appearance = {
+  theme: 'night',
+  variables: { colorPrimary: '#D4A24E', colorBackground: '#151517', colorText: '#F4EFE6' },
+}
+
+export default function Checkout() {
+  const { items, subtotal, clear } = useCart()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const createOrder = useCreateOrder()
+
+  const [fulfillment, setFulfillment] = useState('pickup')
+  const [address, setAddress] = useState('')
+  const [couponCode, setCouponCode] = useState('')
+  const [useLoyaltyPoints, setUseLoyaltyPoints] = useState(false)
+  const [checkoutData, setCheckoutData] = useState(null)
+  const [confirmedOrder, setConfirmedOrder] = useState(null)
+  const [formError, setFormError] = useState('')
+
+  if (items.length === 0 && !confirmedOrder) {
+    return <Navigate to="/menu" replace />
+  }
+
+  const handleCreateOrder = async (e) => {
+    e.preventDefault()
+    setFormError('')
+    if (fulfillment === 'delivery' && !address.trim()) {
+      setFormError('Enter a delivery address.')
+      return
+    }
+    try {
+      const payload = {
+        items: items.map((i) => ({ menuItemId: i.menuItemId, qty: i.qty, customizations: i.customizations })),
+        fulfillment,
+        ...(fulfillment === 'delivery' && { address: { line1: address } }),
+        ...(couponCode && { couponCode }),
+        ...(useLoyaltyPoints && { useLoyaltyPoints: true }),
+      }
+      const data = await createOrder.mutateAsync(payload)
+      setCheckoutData(data)
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Could not start checkout')
+    }
+  }
+
+  if (confirmedOrder) {
+    return (
+      <main className="mx-auto max-w-xl px-6 py-24 text-center">
+        <p className="text-sm uppercase tracking-[0.3em] text-saffron">Order confirmed</p>
+        <h1 className="mt-4 font-display text-4xl">Thank you!</h1>
+        <p className="mt-4 text-cream/70">Your order number is</p>
+        <p className="mt-2 font-mono text-2xl text-saffron">{confirmedOrder.orderNumber}</p>
+        <button
+          onClick={() => navigate('/account')}
+          className="mt-10 rounded-full bg-saffron px-6 py-3 font-semibold text-ink"
+        >
+          View my orders
+        </button>
+      </main>
+    )
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-16">
+      <p className="text-sm uppercase tracking-[0.3em] text-saffron">Checkout</p>
+      <h1 className="mt-2 font-display text-4xl">Review your order</h1>
+
+      <ul className="mt-8 space-y-3 border-t border-cream/10 pt-6">
+        {items.map((item) => (
+          <li key={item.key} className="flex justify-between text-cream/80">
+            <span>
+              {item.qty}× {item.name}
+            </span>
+            <span>${(item.unitPrice * item.qty).toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex justify-between border-t border-cream/10 pt-4 font-display text-lg">
+        <span>Subtotal</span>
+        <span className="text-saffron">${subtotal.toFixed(2)}</span>
+      </div>
+
+      {!checkoutData ? (
+        <form onSubmit={handleCreateOrder} className="mt-10 space-y-6 border-t border-cream/10 pt-8">
+          <div>
+            <h3 className="text-sm uppercase tracking-wide text-cream/50">Fulfillment</h3>
+            <div className="mt-3 flex gap-2">
+              {['pickup', 'delivery', 'dine-in'].map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  onClick={() => setFulfillment(option)}
+                  className={`rounded-full px-4 py-2 text-sm capitalize ${fulfillment === option ? 'bg-saffron text-ink' : 'border border-cream/20 text-cream/70'}`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {fulfillment === 'delivery' && (
+            <input
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Delivery address"
+              className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
+            />
+          )}
+
+          <input
+            value={couponCode}
+            onChange={(e) => setCouponCode(e.target.value)}
+            placeholder="Coupon code"
+            className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
+          />
+
+          {user?.loyaltyPoints >= 100 && (
+            <label className="flex items-center gap-3 text-sm text-cream/80">
+              <input
+                type="checkbox"
+                checked={useLoyaltyPoints}
+                onChange={(e) => setUseLoyaltyPoints(e.target.checked)}
+              />
+              Redeem loyalty points ({user.loyaltyPoints} available)
+            </label>
+          )}
+
+          {formError && <p className="text-sm text-red-400">{formError}</p>}
+
+          <button
+            type="submit"
+            disabled={createOrder.isPending}
+            className="w-full rounded-full bg-saffron px-6 py-3 font-semibold text-ink disabled:opacity-50"
+          >
+            {createOrder.isPending ? 'Preparing checkout…' : 'Continue to payment'}
+          </button>
+        </form>
+      ) : (
+        <div className="mt-10 border-t border-cream/10 pt-8">
+          <div className="mb-6 flex justify-between font-display text-lg">
+            <span>Total</span>
+            <span className="text-saffron">${checkoutData.total.toFixed(2)}</span>
+          </div>
+          <Elements stripe={stripePromise} options={{ clientSecret: checkoutData.clientSecret, appearance }}>
+            <PaymentForm
+              onSuccess={() => {
+                clear()
+                setConfirmedOrder(checkoutData)
+              }}
+            />
+          </Elements>
+        </div>
+      )}
+    </main>
+  )
+}

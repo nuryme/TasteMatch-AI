@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthProvider.jsx'
+import { useCart } from '../../context/CartProvider.jsx'
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -31,6 +32,22 @@ function AuthAction({ user, loading, onNavigate }) {
   )
 }
 
+function CartButton() {
+  const { count, toggle } = useCart()
+  return (
+    <button onClick={toggle} aria-label="Open cart" className="relative text-cream/80 hover:text-cream">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-1.5 6h11M9 21a1 1 0 100-2 1 1 0 000 2zM18 21a1 1 0 100-2 1 1 0 000 2z" />
+      </svg>
+      {count > 0 && (
+        <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-saffron text-[10px] font-semibold text-ink">
+          {count}
+        </span>
+      )}
+    </button>
+  )
+}
+
 export default function Navbar() {
   const { user, loading } = useAuth()
   const [open, setOpen] = useState(false)
@@ -50,20 +67,24 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden md:block">
+        <div className="hidden items-center gap-6 md:flex">
+          <CartButton />
           <AuthAction user={user} loading={loading} />
         </div>
 
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className="flex flex-col gap-1.5 md:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-        >
-          <span className="block h-0.5 w-6 bg-cream" />
-          <span className="block h-0.5 w-6 bg-cream" />
-          <span className="block h-0.5 w-6 bg-cream" />
-        </button>
+        <div className="flex items-center gap-5 md:hidden">
+          <CartButton />
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="flex flex-col gap-1.5"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            <span className="block h-0.5 w-6 bg-cream" />
+            <span className="block h-0.5 w-6 bg-cream" />
+            <span className="block h-0.5 w-6 bg-cream" />
+          </button>
+        </div>
       </div>
 
       {open && (

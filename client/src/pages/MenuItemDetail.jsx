@@ -1,9 +1,27 @@
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMenuItem } from '../api/menu.js'
+import { useCart } from '../context/CartProvider.jsx'
 
 export default function MenuItemDetail() {
   const { slug } = useParams()
   const { data: item, isLoading, isError } = useMenuItem(slug)
+  const { addItem } = useCart()
+  const [selected, setSelected] = useState({})
+  const [qty, setQty] = useState(1)
+  const [added, setAdded] = useState(false)
+
+  const customizations = useMemo(() => item?.customizations || [], [item])
+
+  const unitPrice = useMemo(() => {
+    if (!item) return 0
+    const delta = customizations.reduce((sum, group) => {
+      const chosenLabel = selected[group.name] ?? group.options[0]?.label
+      const option = group.options.find((o) => o.label === chosenLabel)
+      return sum + (option?.priceDelta || 0)
+    }, 0)
+    return item.price + delta
+  }, [item, selected, customizations])
 
   if (isLoading) {
     return <div className="mx-auto max-w-4xl px-6 py-24 text-cream/60">Loading…</div>
@@ -19,6 +37,25 @@ export default function MenuItemDetail() {
     )
   }
 
+  const handleAddToCart = () => {
+    addItem(
+      {
+        menuItemId: item._id,
+        slug: item.slug,
+        name: item.name,
+        image: item.images?.[0],
+        unitPrice,
+        customizations: customizations.map((group) => ({
+          name: group.name,
+          option: selected[group.name] ?? group.options[0]?.label,
+        })),
+      },
+      qty,
+    )
+    setAdded(true)
+    setTimeout(() => setAdded(false), 2000)
+  }
+
   return (
     <main className="mx-auto max-w-4xl px-6 py-16">
       <Link to="/menu" className="text-sm text-cream/60 hover:text-cream">
@@ -29,7 +66,7 @@ export default function MenuItemDetail() {
       </div>
       <div className="mt-8 flex items-start justify-between gap-4">
         <h1 className="font-display text-4xl">{item.name}</h1>
-        <span className="whitespace-nowrap text-2xl text-saffron">${item.price.toFixed(2)}</span>
+        <span className="whitespace-nowrap text-2xl text-saffron">${unitPrice.toFixed(2)}</span>
       </div>
       <p className="mt-4 max-w-2xl text-cream/70">{item.description}</p>
 
@@ -49,6 +86,54 @@ export default function MenuItemDetail() {
       {item.ingredients?.length > 0 && (
         <p className="mt-6 text-sm text-cream/50">Ingredients: {item.ingredients.join(', ')}</p>
       )}
+
+      {customizations.length > 0 && (
+        <div className="mt-10 space-y-6 border-t border-cream/10 pt-8">
+          {customizations.map((group) => (
+            <div key={group.name}>
+              <h3 className="text-sm uppercase tracking-wide text-cream/50">{group.name}</h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {group.options.map((option) => {
+                  const isSelected = (selected[group.name] ?? group.options[0]?.label) === option.label
+                  return (
+                    <button
+                      key={option.label}
+                      onClick={() => setSelected((s) => ({ ...s, [group.name]: option.label }))}
+                      className={`rounded-full px-4 py-2 text-sm ${isSelected ? 'bg-saffron text-ink' : 'border border-cream/20 text-cream/70'}`}
+                    >
+                      {option.label}
+                      {option.priceDelta ? ` (+$${option.priceDelta.toFixed(2)})` : ''}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-10 flex items-center gap-6 border-t border-cream/10 pt-8">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+            aria-label="Decrease quantity"
+            className="h-9 w-9 rounded-full border border-cream/20 text-cream/70"
+          >
+            −
+          </button>
+          <span className="w-6 text-center">{qty}</span>
+          <button
+            onClick={() => setQty((q) => q + 1)}
+            aria-label="Increase quantity"
+            className="h-9 w-9 rounded-full border border-cream/20 text-cream/70"
+          >
+            +
+          </button>
+        </div>
+        <button onClick={handleAddToCart} className="flex-1 rounded-full bg-saffron px-6 py-3 font-semibold text-ink">
+          {added ? 'Added ✓' : `Add to cart — $${(unitPrice * qty).toFixed(2)}`}
+        </button>
+      </div>
     </main>
   )
 }

@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import Home from './pages/Home.jsx'
-import { RequireAuth } from './components/guards.jsx'
+import { RequireAuth, RequireAdmin } from './components/guards.jsx'
 
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
@@ -12,6 +12,9 @@ const Events = lazy(() => import('./pages/Events.jsx'))
 const Reserve = lazy(() => import('./pages/Reserve.jsx'))
 const Menu = lazy(() => import('./pages/Menu.jsx'))
 const MenuItemDetail = lazy(() => import('./pages/MenuItemDetail.jsx'))
+const Checkout = lazy(() => import('./pages/Checkout.jsx'))
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
 
 const lazyEl = (el) => <Suspense fallback={null}>{el}</Suspense>
 
@@ -35,6 +38,26 @@ export const router = createBrowserRouter([
           </RequireAuth>,
         ),
       },
+      {
+        path: '/checkout',
+        element: lazyEl(
+          <RequireAuth>
+            <Checkout />
+          </RequireAuth>,
+        ),
+      },
+    ],
+  },
+  {
+    path: '/admin',
+    element: lazyEl(
+      <RequireAdmin>
+        <AdminLayout />
+      </RequireAdmin>,
+    ),
+    children: [
+      { index: true, element: <Navigate to="orders" replace /> },
+      { path: 'orders', element: lazyEl(<AdminOrders />) },
     ],
   },
 ])

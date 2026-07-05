@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
+import CartDrawer from '../../features/cart/CartDrawer.jsx'
 
 export default function Layout() {
   return (
@@ -10,6 +11,7 @@ export default function Layout() {
         <Outlet />
       </div>
       <Footer />
+      <CartDrawer />
     </div>
   )
 }
