@@ -69,7 +69,7 @@ Hero sections: content **vertically centered** (`display:flex; align-items:cente
 - [x] 4. Public site — layout, Home, Menu + filters, Dish detail (skeletons + image rules from day one)
 - [x] 5. Cart + Checkout + Orders — Stripe Payment Element, webhook, status flow, admin orders board
 - [x] 6. AI layer — gemini.service + cache + limiter + fallbacks; wizard, search, upsell, summaries, personalized home
-- [ ] 7. Reservations — form, slots, admin queue, dine-in link
+- [x] 7. Reservations — form, slots, admin queue, dine-in link
 - [ ] 8. Reviews — verified-purchase, AI summary, moderation
 - [ ] 9. Loyalty & coupons — earn on webhook, redeem, birthday + referral, checkout validation
 - [ ] 10. Analytics — aggregation endpoints + dashboard charts

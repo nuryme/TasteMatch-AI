@@ -4,6 +4,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartProvider.jsx'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useCreateOrder } from '../api/orders.js'
+import { useMyReservations } from '../api/reservations.js'
 import { stripePromise } from '../lib/stripe.js'
 import PaymentForm from '../features/checkout/PaymentForm.jsx'
 
@@ -20,11 +21,18 @@ export default function Checkout() {
 
   const [fulfillment, setFulfillment] = useState('pickup')
   const [address, setAddress] = useState('')
+  const [reservationId, setReservationId] = useState('')
   const [couponCode, setCouponCode] = useState('')
   const [useLoyaltyPoints, setUseLoyaltyPoints] = useState(false)
   const [checkoutData, setCheckoutData] = useState(null)
   const [confirmedOrder, setConfirmedOrder] = useState(null)
   const [formError, setFormError] = useState('')
+
+  const { data: reservations = [] } = useMyReservations()
+  const today = new Date().toISOString().slice(0, 10)
+  const upcomingReservations = reservations.filter(
+    (r) => ['pending', 'confirmed'].includes(r.status) && r.date >= today,
+  )
 
   if (items.length === 0 && !confirmedOrder) {
     return <Navigate to="/menu" replace />
@@ -42,6 +50,7 @@ export default function Checkout() {
         items: items.map((i) => ({ menuItemId: i.menuItemId, qty: i.qty, customizations: i.customizations })),
         fulfillment,
         ...(fulfillment === 'delivery' && { address: { line1: address } }),
+        ...(fulfillment === 'dine-in' && reservationId && { reservationId }),
         ...(couponCode && { couponCode }),
         ...(useLoyaltyPoints && { useLoyaltyPoints: true }),
       }
@@ -114,6 +123,24 @@ export default function Checkout() {
               placeholder="Delivery address"
               className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
             />
+          )}
+
+          {fulfillment === 'dine-in' && upcomingReservations.length > 0 && (
+            <div>
+              <h3 className="text-sm uppercase tracking-wide text-cream/50">Link to a reservation (optional)</h3>
+              <select
+                value={reservationId}
+                onChange={(e) => setReservationId(e.target.value)}
+                className="mt-3 w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm"
+              >
+                <option value="">No reservation</option>
+                {upcomingReservations.map((r) => (
+                  <option key={r._id} value={r._id}>
+                    {r.date} at {r.time} · {r.guests} guests
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
 
           <input

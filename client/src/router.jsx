@@ -16,6 +16,7 @@ const Checkout = lazy(() => import('./pages/Checkout.jsx'))
 const Assistant = lazy(() => import('./features/ai-assistant/Assistant.jsx'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
+const AdminReservations = lazy(() => import('./pages/admin/AdminReservations.jsx'))
 
 const lazyEl = (el) => <Suspense fallback={null}>{el}</Suspense>
 
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="orders" replace /> },
       { path: 'orders', element: lazyEl(<AdminOrders />) },
+      { path: 'reservations', element: lazyEl(<AdminReservations />) },
     ],
   },
 ])

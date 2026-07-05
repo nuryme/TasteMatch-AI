@@ -1,6 +1,15 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useMyOrders } from '../api/orders.js'
+import { useMyReservations } from '../api/reservations.js'
+
+const RESERVATION_STATUS_LABEL = {
+  pending: 'Pending confirmation',
+  confirmed: 'Confirmed',
+  declined: 'Declined',
+  seated: 'Seated',
+  'no-show': 'No-show',
+}
 
 const STATUS_LABEL = {
   pending_payment: 'Awaiting payment',
@@ -16,6 +25,7 @@ export default function Account() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const { data: orders = [], isLoading } = useMyOrders()
+  const { data: reservations = [], isLoading: reservationsLoading } = useMyReservations()
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
@@ -58,6 +68,29 @@ export default function Account() {
                   <p className="text-saffron">${order.total.toFixed(2)}</p>
                   <p className="mt-1 text-xs uppercase tracking-wide text-sage">{STATUS_LABEL[order.status]}</p>
                 </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2 className="mt-12 font-display text-2xl">Your reservations</h2>
+      {reservationsLoading ? (
+        <p className="mt-4 text-cream/60">Loading reservations…</p>
+      ) : reservations.length === 0 ? (
+        <p className="mt-4 text-cream/60">No reservations yet.</p>
+      ) : (
+        <ul className="mt-6 space-y-4">
+          {reservations.map((r) => (
+            <li key={r._id} className="rounded-xl border border-cream/10 bg-ink-soft p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-cream/80">
+                    {r.date} at {r.time}
+                  </p>
+                  <p className="mt-1 text-sm text-cream/50">{r.guests} guests</p>
+                </div>
+                <p className="text-xs uppercase tracking-wide text-sage">{RESERVATION_STATUS_LABEL[r.status]}</p>
               </div>
             </li>
           ))}
