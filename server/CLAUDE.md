@@ -19,7 +19,7 @@ src/
 ## Auth Flow
 
 1. Client signs in with Firebase, POSTs Firebase ID token to `POST /api/auth/jwt`.
-2. Server verifies token (Firebase Admin), upserts user (default role `customer`), signs own JWT, sets `httpOnly` `secure` `sameSite=none` cookie `token`, 7d.
+2. Server verifies token (Firebase Admin), upserts user (default role `customer`), signs own JWT, sets `httpOnly` `secure` cookie `token` (`sameSite=strict` dev / `none` prod), 5h expiry — re-minted on every page load via client's `onAuthStateChanged`, so 5h is just the idle ceiling.
 3. Protected routes: `verifyToken` (reads cookie) → `verifyAdmin` where needed.
 4. `POST /auth/logout` clears cookie. Seed script promotes demo owner email to `admin`.
 

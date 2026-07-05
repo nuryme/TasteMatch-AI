@@ -6,11 +6,12 @@ import { verifyToken } from '../middleware/verifyToken.js'
 
 const router = Router()
 const isProd = process.env.NODE_ENV === 'production'
+const SESSION_MS = 5 * 60 * 60 * 1000 // re-minted on every page load (see AuthProvider), so 5h is just the idle ceiling
 const cookieOpts = {
   httpOnly: true,
   secure: isProd,
-  sameSite: isProd ? 'none' : 'lax',
-  maxAge: 7 * 24 * 60 * 60 * 1000,
+  sameSite: isProd ? 'none' : 'strict',
+  maxAge: SESSION_MS,
 }
 
 router.post('/jwt', async (req, res, next) => {
@@ -36,7 +37,7 @@ router.post('/jwt', async (req, res, next) => {
       })
     }
     const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
-      expiresIn: '7d',
+      expiresIn: SESSION_MS / 1000,
     })
     res.cookie('token', token, cookieOpts).json(user)
   } catch (err) {
