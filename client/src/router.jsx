@@ -1,24 +1,40 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
+import Layout from './components/layout/Layout.jsx'
 import Home from './pages/Home.jsx'
 import { RequireAuth } from './components/guards.jsx'
 
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
 const Account = lazy(() => import('./pages/Account.jsx'))
+const About = lazy(() => import('./pages/About.jsx'))
+const Events = lazy(() => import('./pages/Events.jsx'))
+const Reserve = lazy(() => import('./pages/Reserve.jsx'))
+const Menu = lazy(() => import('./pages/Menu.jsx'))
+const MenuItemDetail = lazy(() => import('./pages/MenuItemDetail.jsx'))
 
 const lazyEl = (el) => <Suspense fallback={null}>{el}</Suspense>
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Home /> },
-  { path: '/login', element: lazyEl(<Login />) },
-  { path: '/register', element: lazyEl(<Register />) },
   {
-    path: '/account',
-    element: lazyEl(
-      <RequireAuth>
-        <Account />
-      </RequireAuth>,
-    ),
+    element: <Layout />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/about', element: lazyEl(<About />) },
+      { path: '/menu', element: lazyEl(<Menu />) },
+      { path: '/menu/:slug', element: lazyEl(<MenuItemDetail />) },
+      { path: '/events', element: lazyEl(<Events />) },
+      { path: '/reserve', element: lazyEl(<Reserve />) },
+      { path: '/login', element: lazyEl(<Login />) },
+      { path: '/register', element: lazyEl(<Register />) },
+      {
+        path: '/account',
+        element: lazyEl(
+          <RequireAuth>
+            <Account />
+          </RequireAuth>,
+        ),
+      },
+    ],
   },
 ])

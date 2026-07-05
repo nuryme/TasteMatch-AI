@@ -36,14 +36,20 @@ src/
 └── router.jsx
 ```
 
+## Site Layout
+
+Every route renders inside `components/layout/Layout.jsx` (`Navbar` + `<Outlet />` + `Footer`) — this is a real multi-page site, not a single tool screen. `Navbar`: logo left (links home), nav links right (Home, About Us, Menu, Events, Reservations), then Login button (swaps to an Account button once signed in). Sticky, `h-20`, collapses to a hamburger + slide-down panel below `md`. Because the navbar is sticky and occupies flow height, hero sections use `min-h-[calc(100vh-5rem)]` (not bare `min-h-screen`) to stay vertically centered in the *visible* viewport.
+
 ## Pages
 
 Public:
 - `/` Home — hero, signature dishes, "What are you in the mood for?" CTA → AI assistant, chef's picks, review highlights, hours/location. Returning logged-in customer: personalized block ("Last time you ordered X — today try Y") from `/ai/home-recommendation`.
-- `/menu` — category tabs, filter sidebar (diet, spice, price, exclude-allergens), smart search bar (natural language → `/ai/search`, debounced 600ms, Enter-to-submit), DishCard grid.
-- `/menu/:slug` — gallery, ingredients, allergen badges, spice/calorie chips, customizations, reviews + AI summary card, upsell strip ("Pairs well with…"), add to cart.
+- `/about` — restaurant story + value props. Static content.
+- `/menu` — category tabs (live from `GET /categories`) + DishCard grid (live from `GET /menu`). Filter sidebar (diet, spice, price, exclude-allergens) and smart search bar (`/ai/search`) still pending — category filter only so far.
+- `/menu/:slug` — image, description, price, diet/allergen chips, ingredients. Reviews + AI summary card, upsell strip, add-to-cart land with their respective build-order steps (8, 6, 5).
+- `/events` — sample/placeholder event cards (no backend model yet — static copy, swap for real data or a CMS-backed list when the restaurant has actual events).
+- `/reserve` — informational only for now (phone, hours, address). Self-service booking (date/time/guests, slot logic) is build-order step 7; this is an honest contact page until then, not a form with nowhere to send.
 - `/assistant` — AI Food Assistant wizard (also modal from Home/Menu): 6 card-steps (craving → spice → budget → meal type → health goals → allergies), progress bar, animated step transitions, results = 3 recommendation cards (photo, reason, price, add-to-cart) + combined total + "Add all". Preferences in localStorage; allergies synced to profile if logged in.
-- `/reserve` — date/time/guests/special-requests with available-slot logic from settings.
 - `/login`, `/register` — Firebase email/pass + Google. Referral code field on register.
 
 Customer (🔒 guard):
