@@ -5,6 +5,7 @@ import { useCart } from '../context/CartProvider.jsx'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useCreateOrder } from '../api/orders.js'
 import { useMyReservations } from '../api/reservations.js'
+import { useValidateCoupon } from '../api/coupons.js'
 import { stripePromise } from '../lib/stripe.js'
 import PaymentForm from '../features/checkout/PaymentForm.jsx'
 
@@ -27,6 +28,8 @@ export default function Checkout() {
   const [checkoutData, setCheckoutData] = useState(null)
   const [confirmedOrder, setConfirmedOrder] = useState(null)
   const [formError, setFormError] = useState('')
+  const [couponResult, setCouponResult] = useState(null)
+  const validateCoupon = useValidateCoupon()
 
   const { data: reservations = [] } = useMyReservations()
   const today = new Date().toISOString().slice(0, 10)
@@ -143,12 +146,30 @@ export default function Checkout() {
             </div>
           )}
 
-          <input
-            value={couponCode}
-            onChange={(e) => setCouponCode(e.target.value)}
-            placeholder="Coupon code"
-            className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
-          />
+          <div>
+            <input
+              value={couponCode}
+              onChange={(e) => {
+                setCouponCode(e.target.value)
+                setCouponResult(null)
+              }}
+              onBlur={() => {
+                if (!couponCode) return
+                validateCoupon.mutate(
+                  { code: couponCode, subtotal },
+                  { onSuccess: setCouponResult, onError: () => setCouponResult({ valid: false, message: 'Could not check that code' }) },
+                )
+              }}
+              placeholder="Coupon code"
+              className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
+            />
+            {validateCoupon.isPending && <p className="mt-2 text-xs text-cream/40">Checking…</p>}
+            {couponResult && !validateCoupon.isPending && (
+              <p className={`mt-2 text-xs ${couponResult.valid ? 'text-sage' : 'text-red-400'}`}>
+                {couponResult.valid ? `$${couponResult.discount.toFixed(2)} off applied` : couponResult.message}
+              </p>
+            )}
+          </div>
 
           {user?.loyaltyPoints >= 100 && (
             <label className="flex items-center gap-3 text-sm text-cream/80">

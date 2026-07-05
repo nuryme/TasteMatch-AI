@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
   loyaltyPoints: { type: Number, default: 0 },
   birthday: Date,
+  lastBirthdayCouponYear: Number,
   referralCode: {
     type: String,
     unique: true,

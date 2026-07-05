@@ -3,11 +3,11 @@ import { z } from 'zod'
 import Order from '../models/Order.js'
 import MenuItem from '../models/MenuItem.js'
 import User from '../models/User.js'
-import Coupon from '../models/Coupon.js'
 import { verifyToken } from '../middleware/verifyToken.js'
 import { verifyAdmin } from '../middleware/verifyAdmin.js'
 import { validate } from '../middleware/validate.js'
 import { getSettings } from '../services/settings.service.js'
+import { validateCoupon } from '../services/coupons.service.js'
 import { stripe } from '../config/stripe.js'
 import { generateOrderNumber } from '../utils/orderNumber.js'
 
@@ -71,18 +71,9 @@ router.post('/', verifyToken, validate(createOrderSchema), async (req, res, next
 
     let discount = { amount: 0 }
     if (couponCode) {
-      const coupon = await Coupon.findOne({ code: couponCode.toUpperCase() })
-      const invalid =
-        !coupon ||
-        !coupon.isActive ||
-        (coupon.expiresAt && coupon.expiresAt < new Date()) ||
-        (coupon.maxUses && coupon.usedCount >= coupon.maxUses)
-      if (invalid) return res.status(400).json({ message: 'Coupon is invalid or expired' })
-      if (coupon.minOrder && subtotal < coupon.minOrder) {
-        return res.status(400).json({ message: `Coupon requires a minimum order of $${coupon.minOrder}` })
-      }
-      const amount = coupon.type === 'percent' ? subtotal * (coupon.value / 100) : coupon.value
-      discount = { couponCode: coupon.code, amount: Math.min(amount, subtotal) }
+      const result = await validateCoupon(couponCode, subtotal)
+      if (!result.valid) return res.status(400).json({ message: result.message })
+      discount = { couponCode: result.coupon.code, amount: result.discount }
     }
 
     let loyaltyRedemption

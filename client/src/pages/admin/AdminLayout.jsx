@@ -4,6 +4,7 @@ const links = [
   { to: '/admin/orders', label: 'Orders' },
   { to: '/admin/reservations', label: 'Reservations' },
   { to: '/admin/reviews', label: 'Reviews' },
+  { to: '/admin/coupons', label: 'Coupons' },
 ]
 
 export default function AdminLayout() {

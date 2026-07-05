@@ -3,8 +3,29 @@ import jwt from 'jsonwebtoken'
 import { z } from 'zod'
 import { adminAuth } from '../config/firebase.js'
 import User from '../models/User.js'
+import Coupon from '../models/Coupon.js'
 import { verifyToken } from '../middleware/verifyToken.js'
 import { validate } from '../middleware/validate.js'
+import { generateCouponCode } from '../utils/couponCode.js'
+
+async function issueBirthdayCoupon(user) {
+  if (!user.birthday) return null
+  const now = new Date()
+  if (user.lastBirthdayCouponYear === now.getFullYear()) return null
+  if (user.birthday.getMonth() !== now.getMonth() || user.birthday.getDate() !== now.getDate()) return null
+
+  user.lastBirthdayCouponYear = now.getFullYear()
+  await user.save()
+  const coupon = await Coupon.create({
+    code: generateCouponCode('BDAY'),
+    type: 'fixed',
+    value: 5,
+    maxUses: 1,
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    source: 'birthday',
+  })
+  return coupon.code
+}
 
 const router = Router()
 const isProd = process.env.NODE_ENV === 'production'
@@ -38,10 +59,11 @@ router.post('/jwt', async (req, res, next) => {
         referredBy: validReferral ? referralCode : undefined,
       })
     }
+    const birthdayCoupon = await issueBirthdayCoupon(user)
     const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: SESSION_MS / 1000,
     })
-    res.cookie('token', token, cookieOpts).json(user)
+    res.cookie('token', token, cookieOpts).json({ ...user.toObject(), birthdayCoupon })
   } catch (err) {
     next(err)
   }

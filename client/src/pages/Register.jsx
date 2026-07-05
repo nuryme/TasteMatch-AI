@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { createUserWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
 import { auth, googleProvider } from '../lib/firebase.js'
 
@@ -10,6 +10,12 @@ export default function Register() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const refFromUrl = searchParams.get('ref') || ''
+
+  useEffect(() => {
+    if (refFromUrl) sessionStorage.setItem('referralCode', refFromUrl)
+  }, [refFromUrl])
 
   async function run(fn) {
     setError('')
@@ -50,7 +56,12 @@ export default function Register() {
           <input className={inputCls} name="name" placeholder="Name" autoComplete="name" />
           <input className={inputCls} name="email" type="email" placeholder="Email" required autoComplete="email" />
           <input className={inputCls} name="password" type="password" placeholder="Password (6+ characters)" required autoComplete="new-password" />
-          <input className={inputCls} name="referralCode" placeholder="Referral code (optional)" />
+          <input
+            className={inputCls}
+            name="referralCode"
+            defaultValue={refFromUrl}
+            placeholder="Referral code (optional)"
+          />
           {error && <p className="text-sm text-saffron">{error}</p>}
           <button disabled={busy} className="w-full rounded-full bg-saffron py-3 font-semibold text-ink disabled:opacity-50">
             Create account

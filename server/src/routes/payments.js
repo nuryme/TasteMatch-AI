@@ -61,6 +61,30 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
       await User.findByIdAndUpdate(order.userId, {
         lastOrderSummary: { itemNames: order.items.map((i) => i.name), at: new Date() },
       })
+
+      const paidOrderCount = await Order.countDocuments({ userId: order.userId, status: 'paid' })
+      if (paidOrderCount === 1) {
+        const referee = await User.findById(order.userId)
+        const referrer = referee?.referredBy && (await User.findOne({ referralCode: referee.referredBy }))
+        if (referrer) {
+          await User.findByIdAndUpdate(referee._id, { $inc: { loyaltyPoints: 50 } })
+          await User.findByIdAndUpdate(referrer._id, { $inc: { loyaltyPoints: 50 } })
+          await LoyaltyTransaction.create({
+            userId: referee._id,
+            type: 'referral',
+            points: 50,
+            orderId: order._id,
+            note: 'Referral bonus',
+          })
+          await LoyaltyTransaction.create({
+            userId: referrer._id,
+            type: 'referral',
+            points: 50,
+            orderId: order._id,
+            note: `Referral bonus (referred ${referee.email})`,
+          })
+        }
+      }
     }
   }
 
