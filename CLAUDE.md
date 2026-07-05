@@ -3,6 +3,16 @@
 > Single-restaurant AI-powered restaurant platform. Demo brand: **Saffron House**. Portfolio build, production quality, all free tiers, Stripe test mode.
 > Frontend detail → `client/CLAUDE.md` · Backend detail → `server/CLAUDE.md`.
 
+## Product Summary
+
+TasteMatch AI is a full restaurant website + growth platform for ONE restaurant (demo brand: "Saffron House" — modern halal-friendly fusion, easily reskinned for clients).
+
+Customer side: browse menu, AI food assistant (card-based preference wizard → dish recommendations), smart natural-language search, cart + Stripe checkout (delivery / pickup / dine-in reservation), table reservations, reviews with AI summaries, loyalty points, personalized homepage for returning customers.
+
+Owner side (admin dashboard): menu CRUD, AI controls, orders management, reservations management, coupons, analytics, review moderation.
+
+Roles: customer, admin (owner = admin in single-restaurant build). Keep role checks in middleware so multi-tenant can be added later without rewrites.
+
 ## Locked Decisions
 
 - **Single-restaurant** v1. Reselling = redeploy with new seed/branding/env. No `restaurantId` anywhere.
