@@ -10,6 +10,7 @@ import categoryRoutes from './routes/categories.js'
 import menuRoutes from './routes/menu.js'
 import orderRoutes from './routes/orders.js'
 import paymentsRoutes from './routes/payments.js'
+import aiRoutes from './routes/ai.js'
 
 const app = express()
 
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/categories', categoryRoutes)
 app.use('/api/menu', menuRoutes)
 app.use('/api/orders', orderRoutes)
+app.use('/api/ai', aiRoutes)
 
 app.use(errorHandler)
 

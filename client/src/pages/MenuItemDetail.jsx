@@ -1,7 +1,47 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useMenuItem } from '../api/menu.js'
+import { useMenuItem, useMenuItems } from '../api/menu.js'
+import { useUpsell } from '../api/ai.js'
 import { useCart } from '../context/CartProvider.jsx'
+
+function UpsellStrip({ menuItemId }) {
+  const { data } = useUpsell(menuItemId)
+  const { data: menuItems = [] } = useMenuItems({})
+  const { addItem } = useCart()
+
+  const picks = useMemo(() => {
+    if (!data?.picks) return []
+    const byId = new Map(menuItems.map((i) => [i._id, i]))
+    return data.picks.map((p) => ({ ...p, item: byId.get(p.id) })).filter((p) => p.item)
+  }, [data, menuItems])
+
+  if (picks.length === 0) return null
+
+  return (
+    <div className="mt-10 border-t border-cream/10 pt-8">
+      <h2 className="text-sm uppercase tracking-wide text-cream/50">Goes well with</h2>
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {picks.map(({ item, hook }) => (
+          <div key={item._id} className="rounded-xl border border-cream/10 bg-ink-soft p-4">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-display">{item.name}</p>
+              <span className="whitespace-nowrap text-sm text-saffron">${item.price.toFixed(2)}</span>
+            </div>
+            <p className="mt-1 text-xs text-cream/50">{hook}</p>
+            <button
+              onClick={() =>
+                addItem({ menuItemId: item._id, slug: item.slug, name: item.name, image: item.images?.[0], unitPrice: item.price })
+              }
+              className="mt-3 w-full rounded-full border border-saffron px-3 py-1.5 text-xs text-saffron"
+            >
+              Add to cart
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 export default function MenuItemDetail() {
   const { slug } = useParams()
@@ -134,6 +174,8 @@ export default function MenuItemDetail() {
           {added ? 'Added ✓' : `Add to cart — $${(unitPrice * qty).toFixed(2)}`}
         </button>
       </div>
+
+      <UpsellStrip menuItemId={item._id} />
     </main>
   )
 }

@@ -13,6 +13,7 @@ const Reserve = lazy(() => import('./pages/Reserve.jsx'))
 const Menu = lazy(() => import('./pages/Menu.jsx'))
 const MenuItemDetail = lazy(() => import('./pages/MenuItemDetail.jsx'))
 const Checkout = lazy(() => import('./pages/Checkout.jsx'))
+const Assistant = lazy(() => import('./features/ai-assistant/Assistant.jsx'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
 
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
       { path: '/menu/:slug', element: lazyEl(<MenuItemDetail />) },
       { path: '/events', element: lazyEl(<Events />) },
       { path: '/reserve', element: lazyEl(<Reserve />) },
+      { path: '/assistant', element: lazyEl(<Assistant />) },
       { path: '/login', element: lazyEl(<Login />) },
       { path: '/register', element: lazyEl(<Register />) },
       {

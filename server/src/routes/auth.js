@@ -1,8 +1,10 @@
 import { Router } from 'express'
 import jwt from 'jsonwebtoken'
+import { z } from 'zod'
 import { adminAuth } from '../config/firebase.js'
 import User from '../models/User.js'
 import { verifyToken } from '../middleware/verifyToken.js'
+import { validate } from '../middleware/validate.js'
 
 const router = Router()
 const isProd = process.env.NODE_ENV === 'production'
@@ -52,6 +54,16 @@ router.post('/logout', (req, res) => {
 router.get('/me', verifyToken, async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id)
+    if (!user) return res.status(404).json({ message: 'User not found' })
+    res.json(user)
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.patch('/me', verifyToken, validate(z.object({ allergies: z.array(z.string()) })), async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndUpdate(req.user.id, { allergies: req.body.allergies }, { new: true })
     if (!user) return res.status(404).json({ message: 'User not found' })
     res.json(user)
   } catch (err) {

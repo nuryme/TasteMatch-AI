@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useMenuItems } from '../api/menu.js'
+import { useHomeRecommendation } from '../api/ai.js'
+import { useAuth } from '../context/AuthProvider.jsx'
 
 function DishStrip({ title, items }) {
   if (!items.length) return null
@@ -37,6 +39,26 @@ function DishStrip({ title, items }) {
   )
 }
 
+function PersonalizedBlock() {
+  const { user } = useAuth()
+  const { data } = useHomeRecommendation()
+  const { data: menuItems = [] } = useMenuItems({})
+  const dish = menuItems.find((i) => i._id === data?.menuItemId)
+  if (!user || !data?.menuItemId || !dish) return null
+
+  return (
+    <section className="mx-auto max-w-3xl px-6 py-10">
+      <div className="rounded-xl border border-saffron/30 bg-ink-soft p-6">
+        <p className="text-sm uppercase tracking-[0.3em] text-saffron">Welcome back</p>
+        <p className="mt-3 text-lg text-cream/80">{data.message}</p>
+        <Link to={`/menu/${dish.slug}`} className="mt-4 inline-block text-sm text-saffron underline">
+          View dish →
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const { data: signature = [] } = useMenuItems({ isSignature: 'true', limit: 3 })
   const { data: chefsPicks = [] } = useMenuItems({ isChefsPick: 'true', limit: 3 })
@@ -53,8 +75,11 @@ export default function Home() {
             Modern halal-friendly fusion. Our AI food assistant finds the perfect dish for your
             craving, budget, and diet.
           </p>
-          <div className="mt-10 flex gap-4">
-            <Link to="/menu" className="rounded-full bg-saffron px-6 py-3 font-semibold text-ink">
+          <div className="mt-10 flex flex-wrap gap-4">
+            <Link to="/assistant" className="rounded-full bg-saffron px-6 py-3 font-semibold text-ink">
+              Ask our AI assistant
+            </Link>
+            <Link to="/menu" className="rounded-full border border-cream/20 px-6 py-3 text-cream">
               Browse menu
             </Link>
             <Link to="/reserve" className="rounded-full border border-sage px-6 py-3 text-sage">
@@ -63,6 +88,8 @@ export default function Home() {
           </div>
         </section>
       </div>
+
+      <PersonalizedBlock />
 
       <DishStrip title="Signature dishes" items={signature} />
       <DishStrip title="Chef's picks" items={chefsPicks} />

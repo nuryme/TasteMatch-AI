@@ -68,7 +68,7 @@ Hero sections: content **vertically centered** (`display:flex; align-items:cente
 - [x] 3. Menu core — categories + menu CRUD, Cloudinary signed upload, seed script, filtered GET /menu
 - [x] 4. Public site — layout, Home, Menu + filters, Dish detail (skeletons + image rules from day one)
 - [x] 5. Cart + Checkout + Orders — Stripe Payment Element, webhook, status flow, admin orders board
-- [ ] 6. AI layer — gemini.service + cache + limiter + fallbacks; wizard, search, upsell, summaries, personalized home
+- [x] 6. AI layer — gemini.service + cache + limiter + fallbacks; wizard, search, upsell, summaries, personalized home
 - [ ] 7. Reservations — form, slots, admin queue, dine-in link
 - [ ] 8. Reviews — verified-purchase, AI summary, moderation
 - [ ] 9. Loyalty & coupons — earn on webhook, redeem, birthday + referral, checkout validation

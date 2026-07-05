@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCategories, useMenuItems } from '../api/menu.js'
+import { useAiSearch } from '../api/ai.js'
 
 const DIET_TAGS = ['vegetarian', 'vegan', 'halal', 'gluten-free', 'high-protein', 'low-calorie']
 const ALLERGENS = ['peanuts', 'dairy', 'eggs', 'seafood', 'gluten', 'soy']
@@ -122,18 +123,33 @@ function FilterPanel({ filters, setFilters }) {
 export default function Menu() {
   const [category, setCategory] = useState('')
   const [search, setSearch] = useState('')
+  const [aiResult, setAiResult] = useState(null)
   const [filters, setFilters] = useState(emptyFilters)
   const { data: categories = [] } = useCategories()
+  const aiSearch = useAiSearch()
+
+  useEffect(() => {
+    const query = search.trim()
+    if (query.length < 2) {
+      setAiResult(null)
+      return
+    }
+    const timeout = setTimeout(() => {
+      aiSearch.mutate(query, { onSuccess: setAiResult })
+    }, 500)
+    return () => clearTimeout(timeout)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search])
 
   const queryParams = {
     ...(category && { category }),
-    ...(search && { search }),
     ...(filters.dietTags.length && { dietTags: filters.dietTags.join(',') }),
     ...(filters.excludeAllergens.length && { excludeAllergens: filters.excludeAllergens.join(',') }),
     ...(filters.spiceMax !== '' && { spiceMax: filters.spiceMax }),
     ...(filters.maxPrice && { maxPrice: filters.maxPrice }),
   }
-  const { data: items = [], isLoading } = useMenuItems(queryParams)
+  const { data: allItems = [], isLoading } = useMenuItems(queryParams)
+  const items = aiResult ? allItems.filter((i) => aiResult.matchIds.includes(i._id)) : allItems
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-16">
@@ -144,9 +160,11 @@ export default function Menu() {
         type="search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search dishes, ingredients..."
+        placeholder="Ask for anything — e.g. 'something light and spicy'"
         className="mt-8 w-full max-w-md rounded-full border border-cream/20 bg-ink-soft px-5 py-3 text-sm placeholder:text-cream/40"
       />
+      {aiSearch.isPending && <p className="mt-2 text-xs text-cream/40">Thinking…</p>}
+      {aiResult && !aiSearch.isPending && <p className="mt-2 text-xs text-sage">{aiResult.interpretation}</p>}
 
       <div className="mt-6 flex flex-wrap gap-2">
         <button
