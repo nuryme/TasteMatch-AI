@@ -64,7 +64,7 @@ Hero sections: content **vertically centered** (`display:flex; align-items:cente
 ## Build Order (complete each fully, verify, then move on)
 
 - [x] 1. Scaffold — monorepo, Vite client, Express server, Vercel configs, cached Mongo connection, ALL Mongoose models
-- [ ] 2. Auth — Firebase → JWT cookie flow, guards, login/register
+- [x] 2. Auth — Firebase → JWT cookie flow, guards, login/register
 - [ ] 3. Menu core — categories + menu CRUD, Cloudinary signed upload, seed script, filtered GET /menu
 - [ ] 4. Public site — layout, Home, Menu + filters, Dish detail (skeletons + image rules from day one)
 - [ ] 5. Cart + Checkout + Orders — Stripe Payment Element, webhook, status flow, admin orders board

@@ -5,4 +5,20 @@ export const api = axios.create({
   withCredentials: true,
 })
 
-// ponytail: 401/403 interceptor (Firebase signOut + redirect) added in Auth step
+api.interceptors.response.use(
+  (res) => res,
+  async (err) => {
+    const status = err.response?.status
+    const url = err.config?.url || ''
+    // auth endpoints handle their own failures; everything else = stale session
+    if ((status === 401 || status === 403) && !url.includes('/auth/')) {
+      const [{ auth }, { signOut }] = await Promise.all([
+        import('../lib/firebase.js'),
+        import('firebase/auth'),
+      ])
+      await signOut(auth).catch(() => {})
+      if (window.location.pathname !== '/login') window.location.assign('/login')
+    }
+    return Promise.reject(err)
+  },
+)

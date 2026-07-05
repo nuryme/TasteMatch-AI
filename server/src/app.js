@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import { connectDB } from './config/db.js'
 import { errorHandler } from './middleware/errorHandler.js'
+import authRoutes from './routes/auth.js'
 
 const app = express()
 
@@ -25,6 +26,8 @@ app.use(async (req, res, next) => {
 })
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', uptime: process.uptime() }))
+
+app.use('/api/auth', authRoutes)
 
 app.use(errorHandler)
 
