@@ -1,24 +1,89 @@
 import { Link } from 'react-router-dom'
+import { useMenuItems } from '../api/menu.js'
+
+function DishStrip({ title, items }) {
+  if (!items.length) return null
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+      <h2 className="font-display text-3xl md:text-4xl">{title}</h2>
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <Link
+            key={item._id}
+            to={`/menu/${item.slug}`}
+            className="group overflow-hidden rounded-xl border border-cream/10 bg-ink-soft transition-colors hover:border-saffron/50"
+          >
+            <div className="aspect-4/3 overflow-hidden bg-ink">
+              <img
+                src={item.images?.[0]}
+                alt={item.name}
+                loading="lazy"
+                width={400}
+                height={300}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div className="p-5">
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="font-display text-lg">{item.name}</h3>
+                <span className="whitespace-nowrap text-saffron">${item.price.toFixed(2)}</span>
+              </div>
+              <p className="mt-2 line-clamp-2 text-sm text-cream/60">{item.description}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 export default function Home() {
+  const { data: signature = [] } = useMenuItems({ isSignature: 'true', limit: 3 })
+  const { data: chefsPicks = [] } = useMenuItems({ isChefsPick: 'true', limit: 3 })
+
   return (
-    <main className="flex min-h-[calc(100vh-5rem)] items-center">
-      <section className="mx-auto max-w-3xl px-6 py-24">
-        <p className="mb-6 text-sm uppercase tracking-[0.3em] text-saffron">Saffron House</p>
-        <h1 className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-tight">
-          What are you in the mood for today?
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-cream/70">
-          Modern halal-friendly fusion. Our AI food assistant finds the perfect dish for your
-          craving, budget, and diet.
-        </p>
-        <div className="mt-10 flex gap-4">
-          <Link to="/menu" className="rounded-full bg-saffron px-6 py-3 font-semibold text-ink">
-            Browse menu
-          </Link>
-          <Link to="/reserve" className="rounded-full border border-sage px-6 py-3 text-sage">
-            Reserve a table
-          </Link>
+    <main>
+      <div className="flex min-h-[calc(100vh-5rem)] items-center">
+        <section className="mx-auto max-w-3xl px-6 py-24">
+          <p className="mb-6 text-sm uppercase tracking-[0.3em] text-saffron">Saffron House</p>
+          <h1 className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-tight">
+            What are you in the mood for today?
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-cream/70">
+            Modern halal-friendly fusion. Our AI food assistant finds the perfect dish for your
+            craving, budget, and diet.
+          </p>
+          <div className="mt-10 flex gap-4">
+            <Link to="/menu" className="rounded-full bg-saffron px-6 py-3 font-semibold text-ink">
+              Browse menu
+            </Link>
+            <Link to="/reserve" className="rounded-full border border-sage px-6 py-3 text-sage">
+              Reserve a table
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      <DishStrip title="Signature dishes" items={signature} />
+      <DishStrip title="Chef's picks" items={chefsPicks} />
+
+      <section className="border-t border-cream/10 bg-ink-soft/40">
+        <div className="mx-auto max-w-3xl px-6 py-16 md:py-24">
+          <h2 className="font-display text-3xl md:text-4xl">Visit us</h2>
+          <dl className="mt-10 space-y-4 text-cream/80">
+            <div className="flex justify-between border-b border-cream/10 pb-4">
+              <dt>Hours</dt>
+              <dd>Daily, 11am – 11pm</dd>
+            </div>
+            <div className="flex justify-between border-b border-cream/10 pb-4">
+              <dt>Phone</dt>
+              <dd>(555) 019-2837</dd>
+            </div>
+            <div className="flex justify-between pb-4">
+              <dt>Address</dt>
+              <dd>123 Saffron Lane, City</dd>
+            </div>
+          </dl>
         </div>
       </section>
     </main>

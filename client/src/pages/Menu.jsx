@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCategories, useMenuItems } from '../api/menu.js'
 
+const DIET_TAGS = ['vegetarian', 'vegan', 'halal', 'gluten-free', 'high-protein', 'low-calorie']
+const ALLERGENS = ['peanuts', 'dairy', 'eggs', 'seafood', 'gluten', 'soy']
+
 function DishCard({ item }) {
   return (
     <Link
@@ -38,17 +41,114 @@ function DishCard({ item }) {
   )
 }
 
+const emptyFilters = { dietTags: [], excludeAllergens: [], spiceMax: '', maxPrice: '' }
+
+function FilterPanel({ filters, setFilters }) {
+  const toggle = (key, value) => {
+    setFilters((f) => ({
+      ...f,
+      [key]: f[key].includes(value) ? f[key].filter((v) => v !== value) : [...f[key], value],
+    }))
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h3 className="text-sm uppercase tracking-wide text-cream/50">Diet</h3>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {DIET_TAGS.map((tag) => (
+            <button
+              key={tag}
+              onClick={() => toggle('dietTags', tag)}
+              className={`rounded-full px-3 py-1.5 text-xs ${filters.dietTags.includes(tag) ? 'bg-sage text-ink' : 'border border-cream/20 text-cream/70'}`}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-sm uppercase tracking-wide text-cream/50">Exclude allergens</h3>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {ALLERGENS.map((a) => (
+            <button
+              key={a}
+              onClick={() => toggle('excludeAllergens', a)}
+              className={`rounded-full px-3 py-1.5 text-xs ${filters.excludeAllergens.includes(a) ? 'bg-saffron text-ink' : 'border border-cream/20 text-cream/70'}`}
+            >
+              {a}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="text-sm uppercase tracking-wide text-cream/50">Max spice</h3>
+        <select
+          value={filters.spiceMax}
+          onChange={(e) => setFilters((f) => ({ ...f, spiceMax: e.target.value }))}
+          className="mt-3 w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm"
+        >
+          <option value="">Any</option>
+          <option value="0">Mild</option>
+          <option value="1">Medium</option>
+          <option value="2">Hot</option>
+          <option value="3">Very hot</option>
+        </select>
+      </div>
+
+      <div>
+        <h3 className="text-sm uppercase tracking-wide text-cream/50">Max price</h3>
+        <input
+          type="number"
+          min="0"
+          value={filters.maxPrice}
+          onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
+          placeholder="Any"
+          className="mt-3 w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm placeholder:text-cream/40"
+        />
+      </div>
+
+      {(filters.dietTags.length > 0 || filters.excludeAllergens.length > 0 || filters.spiceMax || filters.maxPrice) && (
+        <button onClick={() => setFilters(emptyFilters)} className="text-sm text-saffron underline">
+          Clear filters
+        </button>
+      )}
+    </div>
+  )
+}
+
 export default function Menu() {
   const [category, setCategory] = useState('')
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState(emptyFilters)
   const { data: categories = [] } = useCategories()
-  const { data: items = [], isLoading } = useMenuItems(category ? { category } : {})
+
+  const queryParams = {
+    ...(category && { category }),
+    ...(search && { search }),
+    ...(filters.dietTags.length && { dietTags: filters.dietTags.join(',') }),
+    ...(filters.excludeAllergens.length && { excludeAllergens: filters.excludeAllergens.join(',') }),
+    ...(filters.spiceMax !== '' && { spiceMax: filters.spiceMax }),
+    ...(filters.maxPrice && { maxPrice: filters.maxPrice }),
+  }
+  const { data: items = [], isLoading } = useMenuItems(queryParams)
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-16">
       <p className="text-sm uppercase tracking-[0.3em] text-saffron">Saffron House</p>
       <h1 className="mt-2 font-display text-4xl md:text-5xl">Our Menu</h1>
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Search dishes, ingredients..."
+        className="mt-8 w-full max-w-md rounded-full border border-cream/20 bg-ink-soft px-5 py-3 text-sm placeholder:text-cream/40"
+      />
+
+      <div className="mt-6 flex flex-wrap gap-2">
         <button
           onClick={() => setCategory('')}
           className={`rounded-full px-4 py-2 text-sm ${category === '' ? 'bg-saffron text-ink' : 'border border-cream/20 text-cream/70'}`}
@@ -66,21 +166,33 @@ export default function Menu() {
         ))}
       </div>
 
-      {isLoading ? (
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-xl bg-ink-soft" />
-          ))}
-        </div>
-      ) : items.length === 0 ? (
-        <p className="mt-12 text-cream/60">No dishes match this category yet.</p>
-      ) : (
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <DishCard key={item._id} item={item} />
-          ))}
-        </div>
-      )}
+      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[220px_1fr]">
+        <details className="lg:hidden">
+          <summary className="cursor-pointer rounded-lg border border-cream/20 px-4 py-2 text-sm">Filters</summary>
+          <div className="mt-4">
+            <FilterPanel filters={filters} setFilters={setFilters} />
+          </div>
+        </details>
+        <aside className="hidden lg:block">
+          <FilterPanel filters={filters} setFilters={setFilters} />
+        </aside>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-72 animate-pulse rounded-xl bg-ink-soft" />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <p className="text-cream/60">No dishes match these filters yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((item) => (
+              <DishCard key={item._id} item={item} />
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   )
 }

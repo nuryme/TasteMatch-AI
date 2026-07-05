@@ -22,7 +22,8 @@ const sortMap = {
 
 router.get('/', async (req, res, next) => {
   try {
-    const { category, dietTags, maxPrice, spiceMax, mealType, excludeAllergens, search, sort } = req.query
+    const { category, dietTags, maxPrice, spiceMax, mealType, excludeAllergens, search, sort, isSignature, isChefsPick, limit } =
+      req.query
     const filter = { isAvailable: true }
 
     if (category) {
@@ -37,8 +38,13 @@ router.get('/', async (req, res, next) => {
     const excluded = toArray(excludeAllergens)
     if (excluded.length) filter.allergens = { $nin: excluded }
     if (search) filter.$text = { $search: search }
+    if (isSignature === 'true') filter.isSignature = true
+    if (isChefsPick === 'true') filter.isChefsPick = true
 
-    res.json(await MenuItem.find(filter).sort(sortMap[sort] || { createdAt: -1 }))
+    let query = MenuItem.find(filter).sort(sortMap[sort] || { createdAt: -1 })
+    if (limit) query = query.limit(Number(limit))
+    return res.json(await query)
+
   } catch (err) {
     next(err)
   }
