@@ -16,6 +16,7 @@ import reviewRoutes from './routes/reviews.js'
 import couponRoutes from './routes/coupons.js'
 import loyaltyRoutes from './routes/loyalty.js'
 import analyticsRoutes from './routes/analytics.js'
+import settingsRoutes from './routes/settings.js'
 
 const app = express()
 
@@ -48,6 +49,7 @@ app.use('/api/reviews', reviewRoutes)
 app.use('/api/coupons', couponRoutes)
 app.use('/api/loyalty', loyaltyRoutes)
 app.use('/api/analytics', analyticsRoutes)
+app.use('/api/settings', settingsRoutes)
 
 app.use(errorHandler)
 

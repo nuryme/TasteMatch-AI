@@ -3,9 +3,11 @@ import { NavLink, Outlet } from 'react-router-dom'
 const links = [
   { to: '/admin', label: 'Dashboard', end: true },
   { to: '/admin/orders', label: 'Orders' },
+  { to: '/admin/menu', label: 'Menu' },
   { to: '/admin/reservations', label: 'Reservations' },
   { to: '/admin/reviews', label: 'Reviews' },
   { to: '/admin/coupons', label: 'Coupons' },
+  { to: '/admin/ai', label: 'AI' },
 ]
 
 export default function AdminLayout() {

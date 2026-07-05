@@ -20,6 +20,8 @@ const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
 const AdminReservations = lazy(() => import('./pages/admin/AdminReservations.jsx'))
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews.jsx'))
 const AdminCoupons = lazy(() => import('./pages/admin/AdminCoupons.jsx'))
+const AdminMenu = lazy(() => import('./pages/admin/AdminMenu.jsx'))
+const AdminAi = lazy(() => import('./pages/admin/AdminAi.jsx'))
 
 const lazyEl = (el) => <Suspense fallback={null}>{el}</Suspense>
 
@@ -67,6 +69,8 @@ export const router = createBrowserRouter([
       { path: 'reservations', element: lazyEl(<AdminReservations />) },
       { path: 'reviews', element: lazyEl(<AdminReviews />) },
       { path: 'coupons', element: lazyEl(<AdminCoupons />) },
+      { path: 'menu', element: lazyEl(<AdminMenu />) },
+      { path: 'ai', element: lazyEl(<AdminAi />) },
     ],
   },
 ])

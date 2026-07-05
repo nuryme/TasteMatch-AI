@@ -57,6 +57,14 @@ router.post('/upload-signature', verifyToken, verifyAdmin, (req, res) => {
   res.json({ signature, timestamp, folder, apiKey: process.env.CLOUDINARY_API_KEY, cloudName: process.env.CLOUDINARY_CLOUD_NAME })
 })
 
+router.get('/admin/all', verifyToken, verifyAdmin, async (req, res, next) => {
+  try {
+    res.json(await MenuItem.find({}).sort({ createdAt: -1 }).populate('categoryId', 'name slug'))
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.get('/:slug', async (req, res, next) => {
   try {
     const item = await MenuItem.findOne({ slug: req.params.slug }).populate('categoryId', 'name slug')

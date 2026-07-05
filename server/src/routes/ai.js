@@ -1,12 +1,25 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { verifyToken } from '../middleware/verifyToken.js'
+import { verifyAdmin } from '../middleware/verifyAdmin.js'
 import { aiRateLimit } from '../middleware/rateLimit.js'
 import { validate } from '../middleware/validate.js'
 import * as gemini from '../services/gemini.service.js'
 import User from '../models/User.js'
+import AiCache from '../models/AiCache.js'
 
 const router = Router()
+
+// registered before the rate limiter below so admin cache-clear never counts against the /ai quota
+router.delete('/cache', verifyToken, verifyAdmin, async (req, res, next) => {
+  try {
+    const { deletedCount } = await AiCache.deleteMany({})
+    res.json({ deletedCount })
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.use(aiRateLimit)
 
 const recommendBody = z.object({
