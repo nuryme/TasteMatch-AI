@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { toast } from 'sonner'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
@@ -17,7 +18,10 @@ api.interceptors.response.use(
         import('firebase/auth'),
       ])
       await signOut(auth).catch(() => {})
-      if (window.location.pathname !== '/login') window.location.assign('/login')
+      if (window.location.pathname !== '/login') {
+        toast.error('Your session expired — please log in again.')
+        window.location.assign('/login')
+      }
     }
     return Promise.reject(err)
   },
