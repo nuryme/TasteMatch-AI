@@ -2,7 +2,8 @@ import mongoose from 'mongoose'
 
 const orderSchema = new mongoose.Schema({
   orderNumber: { type: String, required: true, unique: true },
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+  guestInfo: { name: String, email: String },
   items: [
     {
       menuItemId: { type: mongoose.Schema.Types.ObjectId, ref: 'MenuItem' },

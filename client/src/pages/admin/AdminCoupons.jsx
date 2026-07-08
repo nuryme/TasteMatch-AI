@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { useAdminCoupons, useCreateCoupon, useUpdateCoupon, useDeleteCoupon } from '../../api/coupons.js'
+import { usePagination } from '../../hooks/usePagination.js'
+import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
+import { SkeletonRows } from '../../components/ui/Skeleton.jsx'
 
 const emptyForm = { code: '', type: 'percent', value: '', minOrder: '', maxUses: '', expiresAt: '' }
 
@@ -10,6 +13,7 @@ export default function AdminCoupons() {
   const deleteCoupon = useDeleteCoupon()
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
+  const pager = usePagination(coupons)
 
   const handleCreate = async (e) => {
     e.preventDefault()
@@ -29,7 +33,7 @@ export default function AdminCoupons() {
     }
   }
 
-  if (isLoading) return <p className="text-cream/60">Loading coupons…</p>
+  if (isLoading) return <SkeletonRows count={5} className="h-14" />
 
   return (
     <div>
@@ -89,7 +93,10 @@ export default function AdminCoupons() {
       </form>
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
 
-      <div className="mt-6 overflow-x-auto">
+      <div className="mt-6 flex justify-end">
+        <PageSizeSelect {...pager} />
+      </div>
+      <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-cream/50">
             <tr className="border-b border-cream/10">
@@ -102,7 +109,7 @@ export default function AdminCoupons() {
             </tr>
           </thead>
           <tbody>
-            {coupons.map((c) => (
+            {pager.pageItems.map((c) => (
               <tr key={c._id} className="border-b border-cream/5 text-cream/80">
                 <td className="py-3 pr-4 font-mono">{c.code}</td>
                 <td className="py-3 pr-4">{c.type === 'percent' ? `${c.value}%` : `$${c.value}`}</td>
@@ -129,6 +136,7 @@ export default function AdminCoupons() {
           </tbody>
         </table>
         {coupons.length === 0 && <p className="mt-6 text-cream/60">No coupons yet.</p>}
+        <PaginationControls {...pager} />
       </div>
     </div>
   )

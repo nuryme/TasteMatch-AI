@@ -12,7 +12,7 @@ Palette (3–5 colors only, WCAG AA on dark):
 - `sage` `#7A8471` — muted secondary: success states, diet badges
 
 Typography (self-hosted via @fontsource — never Inter/Roboto):
-- **Fraunces** — display serif. Headlines oversized: hero `clamp(2.5rem, 6vw, 5rem)`, section titles `2–3rem`. Tight leading, generous letter-spacing on small caps labels.
+- **Bodoni Moda** — display serif, high-contrast Didone (thin hairline serifs, extreme thick/thin stroke contrast) for a fine-dining/luxury feel. Headlines oversized: hero `clamp(2.5rem, 6vw, 5rem)`, section titles `2–3rem`. Tight leading, generous letter-spacing on small caps labels.
 - **Manrope** — body/UI sans, 16px base, 1.6 line-height.
 
 Layout & motion:

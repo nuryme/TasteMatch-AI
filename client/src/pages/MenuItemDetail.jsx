@@ -8,6 +8,32 @@ import { useMyOrders } from '../api/orders.js'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useCart } from '../context/CartProvider.jsx'
 import ReviewForm, { hasReviewedLocally } from '../features/reviews/ReviewForm.jsx'
+import { useUpdateMe } from '../api/users.js'
+import { cld } from '../lib/cloudinary.js'
+import { Skeleton } from '../components/ui/Skeleton.jsx'
+
+function FavoriteButton({ menuItemId }) {
+  const { user } = useAuth()
+  const updateMe = useUpdateMe()
+  if (!user) return null
+
+  const favorites = (user.favorites || []).map(String)
+  const isFavorite = favorites.includes(menuItemId)
+  const toggle = () =>
+    updateMe.mutate({ favorites: isFavorite ? favorites.filter((f) => f !== menuItemId) : [...favorites, menuItemId] })
+
+  return (
+    <button
+      onClick={toggle}
+      disabled={updateMe.isPending}
+      aria-pressed={isFavorite}
+      aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
+      className={`text-2xl leading-none transition-colors ${isFavorite ? 'text-saffron' : 'text-cream/40 hover:text-saffron'}`}
+    >
+      {isFavorite ? '♥' : '♡'}
+    </button>
+  )
+}
 
 function ReviewsSection({ menuItemId }) {
   const { user } = useAuth()
@@ -124,7 +150,14 @@ export default function MenuItemDetail() {
   }, [item, selected, customizations])
 
   if (isLoading) {
-    return <div className="mx-auto max-w-4xl px-6 py-24 text-cream/60">Loading…</div>
+    return (
+      <div className="mx-auto max-w-4xl px-6 py-24">
+        <Skeleton className="aspect-video w-full rounded-xl" />
+        <Skeleton className="mt-8 h-10 w-2/3" />
+        <Skeleton className="mt-4 h-5 w-full" />
+        <Skeleton className="mt-2 h-5 w-4/5" />
+      </div>
+    )
   }
   if (isError || !item) {
     return (
@@ -173,17 +206,20 @@ export default function MenuItemDetail() {
         <meta property="og:title" content={`${item.name} — Saffron House`} />
         <meta property="og:description" content={item.description} />
         <meta property="og:type" content="og:product" />
-        {item.images?.[0] && <meta property="og:image" content={item.images[0]} />}
+        {item.images?.[0] && <meta property="og:image" content={cld(item.images[0], 1200)} />}
         <script type="application/ld+json">{JSON.stringify(itemJsonLd)}</script>
       </Helmet>
       <Link to="/menu" className="text-sm text-cream/60 hover:text-cream">
         ← Back to menu
       </Link>
       <div className="mt-6 aspect-video overflow-hidden rounded-xl bg-ink-soft">
-        <img src={item.images?.[0]} alt={item.name} width={1200} height={675} className="h-full w-full object-cover" />
+        <img src={cld(item.images?.[0], 800)} alt={item.name} width={1200} height={675} className="h-full w-full object-cover" />
       </div>
       <div className="mt-8 flex items-start justify-between gap-4">
-        <h1 className="font-display text-4xl">{item.name}</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="font-display text-4xl">{item.name}</h1>
+          <FavoriteButton menuItemId={item._id} />
+        </div>
         <span className="whitespace-nowrap text-2xl text-saffron">${unitPrice.toFixed(2)}</span>
       </div>
       <p className="mt-4 max-w-2xl text-cream/70">{item.description}</p>

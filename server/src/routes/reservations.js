@@ -1,24 +1,14 @@
 import { Router } from 'express'
-import jwt from 'jsonwebtoken'
 import { z } from 'zod'
 import Reservation from '../models/Reservation.js'
-import { verifyToken } from '../middleware/verifyToken.js'
-import { verifyAdmin } from '../middleware/verifyAdmin.js'
+import { verifyToken, optionalAuth } from '../middleware/verifyToken.js'
+import { verifyStaff } from '../middleware/verifyStaff.js'
 import { validate } from '../middleware/validate.js'
 import { getSettings } from '../services/settings.service.js'
 
 const router = Router()
 
 const ACTIVE_STATUSES = ['pending', 'confirmed', 'seated']
-
-function optionalAuth(req, res, next) {
-  try {
-    req.user = jwt.verify(req.cookies.token, process.env.JWT_SECRET)
-  } catch {
-    req.user = null
-  }
-  next()
-}
 
 function generateSlots(startTime, endTime, intervalMinutes) {
   const toMinutes = (t) => {
@@ -90,7 +80,7 @@ router.get('/mine', verifyToken, async (req, res, next) => {
   }
 })
 
-router.get('/', verifyToken, verifyAdmin, async (req, res, next) => {
+router.get('/', verifyToken, verifyStaff, async (req, res, next) => {
   try {
     const filter = {}
     if (req.query.status) filter.status = req.query.status
@@ -102,7 +92,7 @@ router.get('/', verifyToken, verifyAdmin, async (req, res, next) => {
 
 const statusSchema = z.object({ status: z.enum(['pending', 'confirmed', 'declined', 'seated', 'no-show']) })
 
-router.patch('/:id/status', verifyToken, verifyAdmin, validate(statusSchema), async (req, res, next) => {
+router.patch('/:id/status', verifyToken, verifyStaff, validate(statusSchema), async (req, res, next) => {
   try {
     const reservation = await Reservation.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true })
     if (!reservation) return res.status(404).json({ message: 'Reservation not found' })

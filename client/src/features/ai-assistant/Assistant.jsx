@@ -4,6 +4,7 @@ import { useCart } from '../../context/CartProvider.jsx'
 import { useMenuItems } from '../../api/menu.js'
 import { useRecommend } from '../../api/ai.js'
 import { api } from '../../api/axios.js'
+import { cld } from '../../lib/cloudinary.js'
 
 const SPICE_LEVELS = [
   { value: 0, label: 'Mild' },
@@ -92,7 +93,7 @@ export default function Assistant() {
             <div key={item._id} className="overflow-hidden rounded-xl border border-cream/10 bg-ink-soft">
               <div className="aspect-4/3 overflow-hidden bg-ink">
                 <img
-                  src={item.images?.[0]}
+                  src={cld(item.images?.[0], 400)}
                   alt={item.name}
                   width={400}
                   height={300}

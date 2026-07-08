@@ -33,6 +33,8 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
         await Coupon.findOneAndUpdate({ code: order.discount.couponCode }, { $inc: { usedCount: 1 } })
       }
 
+      if (!order.userId) return res.json({ received: true }) // guest order: no loyalty/referral/profile updates
+
       const earnPoints = Math.floor(order.total)
       const redeemPoints = order.loyaltyRedemption?.points || 0
       const netPoints = earnPoints - redeemPoints

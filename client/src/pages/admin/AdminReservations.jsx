@@ -1,16 +1,23 @@
 import { useAdminReservations, useUpdateReservationStatus } from '../../api/reservations.js'
+import { usePagination } from '../../hooks/usePagination.js'
+import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
+import { SkeletonRows } from '../../components/ui/Skeleton.jsx'
 
 const STATUSES = ['pending', 'confirmed', 'declined', 'seated', 'no-show']
 
 export default function AdminReservations() {
   const { data: reservations = [], isLoading } = useAdminReservations()
   const updateStatus = useUpdateReservationStatus()
+  const pager = usePagination(reservations)
 
-  if (isLoading) return <p className="text-cream/60">Loading reservations…</p>
+  if (isLoading) return <SkeletonRows count={5} className="h-20" />
 
   return (
     <div>
-      <h1 className="font-display text-3xl">Reservations</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-3xl">Reservations</h1>
+        <PageSizeSelect {...pager} />
+      </div>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-cream/50">
@@ -24,7 +31,7 @@ export default function AdminReservations() {
             </tr>
           </thead>
           <tbody>
-            {reservations.map((r) => (
+            {pager.pageItems.map((r) => (
               <tr key={r._id} className="border-b border-cream/5 text-cream/80">
                 <td className="py-3 pr-4">
                   {r.date} {r.time}
@@ -72,6 +79,7 @@ export default function AdminReservations() {
           </tbody>
         </table>
         {reservations.length === 0 && <p className="mt-6 text-cream/60">No reservations yet.</p>}
+        <PaginationControls {...pager} />
       </div>
     </div>
   )

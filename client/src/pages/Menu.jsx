@@ -3,43 +3,122 @@ import { Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { useCategories, useMenuItems } from '../api/menu.js'
 import { useAiSearch } from '../api/ai.js'
+import { useCart } from '../context/CartProvider.jsx'
+import { usePagination } from '../hooks/usePagination.js'
+import PaginationControls, { PageSizeSelect } from '../components/ui/PaginationControls.jsx'
+import dishImg from '../assets/menu_dish.png'
+import { cld } from '../lib/cloudinary.js'
 
 const DIET_TAGS = ['vegetarian', 'vegan', 'halal', 'gluten-free', 'high-protein', 'low-calorie']
 const ALLERGENS = ['peanuts', 'dairy', 'eggs', 'seafood', 'gluten', 'soy']
 
 function DishCard({ item }) {
+  const { addItem } = useCart()
+  // real Size options come from the item; fall back to decorative pills for demo
+  const sizeGroup = item.customizations?.find((c) => c.name?.toLowerCase() === 'size')
+  const sizes = sizeGroup?.options?.length
+    ? sizeGroup.options
+    : [
+        { label: 'Small', priceDelta: 0 },
+        { label: 'Large', priceDelta: 0 },
+      ]
+  const [size, setSize] = useState(sizes[0])
+  const [qty, setQty] = useState(1)
+  const price = item.price + (size.priceDelta || 0)
+
+  function handleAdd() {
+    addItem(
+      {
+        menuItemId: item._id,
+        slug: item.slug,
+        name: item.name,
+        image: item.images?.[0],
+        unitPrice: price,
+        customizations: sizeGroup
+          ? [{ name: sizeGroup.name, option: size.label, priceDelta: size.priceDelta }]
+          : [],
+      },
+      qty,
+    )
+  }
+
   return (
-    <Link
-      to={`/menu/${item.slug}`}
-      className="group overflow-hidden rounded-xl border border-cream/10 bg-ink-soft transition-colors hover:border-saffron/50"
-    >
-      <div className="aspect-4/3 overflow-hidden bg-ink">
+    <div className="flex flex-col rounded-2xl border border-cream/10 bg-ink-soft p-4 transition-colors hover:border-saffron/40">
+      <Link to={`/menu/${item.slug}`} className="group block overflow-hidden rounded-xl bg-ink">
         <img
-          src={item.images?.[0]}
+          src={cld(item.images?.[0], 400) || dishImg}
           alt={item.name}
           loading="lazy"
           width={400}
-          height={300}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          height={400}
+          className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
+      </Link>
+
+      {/* fixed-height rows so every card's name/description/tags/size/footer align across the grid */}
+      <div className="mt-4 flex h-14 items-start justify-between gap-3">
+        <Link to={`/menu/${item.slug}`} className="line-clamp-2 font-display text-lg">
+          {item.name}
+        </Link>
+        <span className="whitespace-nowrap font-semibold text-saffron">${price.toFixed(2)}</span>
       </div>
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-lg">{item.name}</h3>
-          <span className="whitespace-nowrap text-saffron">${item.price.toFixed(2)}</span>
+      <p className="mt-1 line-clamp-2 h-10 text-sm text-cream/60">{item.description}</p>
+      <div className="mt-2 flex h-7 flex-wrap gap-1.5 overflow-hidden">
+        {item.dietTags?.slice(0, 3).map((tag) => (
+          <span key={tag} className="rounded-full bg-sage/15 px-2.5 py-1 text-xs text-[#93A18A]">
+            {tag}
+          </span>
+        ))}
+      </div>
+
+      <p className="mt-4 text-sm font-semibold">Size</p>
+      <div className="mt-2 flex h-9 gap-2 overflow-hidden">
+        {sizes.map((s) => (
+          <button
+            key={s.label}
+            type="button"
+            onClick={() => setSize(s)}
+            aria-pressed={size.label === s.label}
+            className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+              size.label === s.label
+                ? 'bg-saffron font-semibold text-ink'
+                : 'border border-cream/20 text-cream/70 hover:border-saffron/50'
+            }`}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-auto pt-4 flex items-center gap-3">
+        <div className="flex items-center rounded-full border border-cream/20">
+          <button
+            type="button"
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+            aria-label="Decrease quantity"
+            className="px-3 py-1.5 text-cream/70 transition-colors hover:text-saffron"
+          >
+            −
+          </button>
+          <span className="min-w-5 text-center text-sm">{qty}</span>
+          <button
+            type="button"
+            onClick={() => setQty((q) => q + 1)}
+            aria-label="Increase quantity"
+            className="px-3 py-1.5 text-cream/70 transition-colors hover:text-saffron"
+          >
+            +
+          </button>
         </div>
-        <p className="mt-2 line-clamp-2 text-sm text-cream/60">{item.description}</p>
-        {item.dietTags?.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {item.dietTags.slice(0, 3).map((tag) => (
-              <span key={tag} className="rounded-full bg-sage/15 px-2.5 py-1 text-xs text-[#93A18A]">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="flex-1 rounded-full bg-saffron px-4 py-2 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
+        >
+          Add to Cart
+        </button>
       </div>
-    </Link>
+    </div>
   )
 }
 
@@ -153,6 +232,7 @@ export default function Menu() {
   }
   const { data: allItems = [], isLoading } = useMenuItems(queryParams)
   const items = aiResult ? allItems.filter((i) => aiResult.matchIds.includes(i._id)) : allItems
+  const pager = usePagination(items)
 
   const menuJsonLd = {
     '@context': 'https://schema.org',
@@ -225,10 +305,16 @@ export default function Menu() {
         ) : items.length === 0 ? (
           <p className="text-cream/60">No dishes match these filters yet.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {items.map((item) => (
-              <DishCard key={item._id} item={item} />
-            ))}
+          <div>
+            <div className="mb-4 flex justify-end">
+              <PageSizeSelect {...pager} />
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {pager.pageItems.map((item) => (
+                <DishCard key={item._id} item={item} />
+              ))}
+            </div>
+            <PaginationControls {...pager} />
           </div>
         )}
       </div>

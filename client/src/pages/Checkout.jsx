@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Elements } from '@stripe/react-stripe-js'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartProvider.jsx'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useCreateOrder } from '../api/orders.js'
@@ -21,6 +21,8 @@ export default function Checkout() {
   const createOrder = useCreateOrder()
 
   const [fulfillment, setFulfillment] = useState('pickup')
+  const [guestName, setGuestName] = useState('')
+  const [guestEmail, setGuestEmail] = useState('')
   const [address, setAddress] = useState('')
   const [reservationId, setReservationId] = useState('')
   const [couponCode, setCouponCode] = useState('')
@@ -48,8 +50,13 @@ export default function Checkout() {
       setFormError('Enter a delivery address.')
       return
     }
+    if (!user && (!guestName.trim() || !guestEmail.trim())) {
+      setFormError('Enter your name and email so we can reach you about the order.')
+      return
+    }
     try {
       const payload = {
+        ...(!user && { guestInfo: { name: guestName.trim(), email: guestEmail.trim() } }),
         items: items.map((i) => ({ menuItemId: i.menuItemId, qty: i.qty, customizations: i.customizations })),
         fulfillment,
         ...(fulfillment === 'delivery' && { address: { line1: address } }),
@@ -72,10 +79,10 @@ export default function Checkout() {
         <p className="mt-4 text-cream/70">Your order number is</p>
         <p className="mt-2 font-mono text-2xl text-saffron">{confirmedOrder.orderNumber}</p>
         <button
-          onClick={() => navigate('/account')}
+          onClick={() => navigate(user ? '/dashboard/orders' : '/')}
           className="mt-10 rounded-full bg-saffron px-6 py-3 font-semibold text-ink"
         >
-          View my orders
+          {user ? 'View my orders' : 'Back to home'}
         </button>
       </main>
     )
@@ -103,6 +110,36 @@ export default function Checkout() {
 
       {!checkoutData ? (
         <form onSubmit={handleCreateOrder} className="mt-10 space-y-6 border-t border-cream/10 pt-8">
+          {!user && (
+            <div>
+              <h3 className="text-sm uppercase tracking-wide text-cream/50">Your details</h3>
+              <p className="mt-1 text-xs text-cream/50">
+                Checking out as a guest —{' '}
+                <Link to="/login" className="text-saffron underline-offset-4 hover:underline">
+                  log in
+                </Link>{' '}
+                to earn loyalty points and track orders.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <input
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder="Full name"
+                  aria-label="Full name"
+                  className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
+                />
+                <input
+                  type="email"
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                  placeholder="Email"
+                  aria-label="Email"
+                  className="w-full rounded-lg border border-cream/20 bg-ink-soft px-4 py-3 text-sm placeholder:text-cream/40"
+                />
+              </div>
+            </div>
+          )}
+
           <div>
             <h3 className="text-sm uppercase tracking-wide text-cream/50">Fulfillment</h3>
             <div className="mt-3 flex gap-2">
@@ -147,6 +184,7 @@ export default function Checkout() {
             </div>
           )}
 
+          {user && (
           <div>
             <input
               value={couponCode}
@@ -171,6 +209,7 @@ export default function Checkout() {
               </p>
             )}
           </div>
+          )}
 
           {user?.loyaltyPoints >= 100 && (
             <label className="flex items-center gap-3 text-sm text-cream/80">

@@ -1,28 +1,68 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useAuth } from './AuthProvider.jsx'
 
 const CartContext = createContext(null)
-const STORAGE_KEY = 'tastematch_cart'
+const GUEST_KEY = 'tastematch_cart_guest'
+
+// one-time cleanup of the old shared (cross-user) cart key
+localStorage.removeItem('tastematch_cart')
 
 function cartItemKey(menuItemId, customizations = []) {
   const sorted = [...customizations].sort((a, b) => a.name.localeCompare(b.name))
   return `${menuItemId}::${sorted.map((c) => `${c.name}=${c.option}`).join(',')}`
 }
 
-function loadCart() {
+function loadCart(storageKey) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
+    return JSON.parse(localStorage.getItem(storageKey)) || []
   } catch {
     return []
   }
 }
 
+function mergeCarts(a, b) {
+  const merged = [...a]
+  for (const item of b) {
+    const existing = merged.find((i) => i.key === item.key)
+    if (existing) existing.qty += item.qty
+    else merged.push(item)
+  }
+  return merged
+}
+
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(loadCart)
+  const { user } = useAuth()
+  const storageKey = user ? `tastematch_cart_${user._id}` : GUEST_KEY
+
+  const load = (key) => {
+    // logging in: merge whatever the guest added into the user's saved cart, then clear the guest cart
+    if (key !== GUEST_KEY) {
+      const guestItems = loadCart(GUEST_KEY)
+      if (guestItems.length) {
+        const merged = mergeCarts(loadCart(key), guestItems)
+        localStorage.setItem(key, JSON.stringify(merged))
+        localStorage.removeItem(GUEST_KEY)
+        return merged
+      }
+    }
+    return loadCart(key)
+  }
+
+  const [state, setState] = useState(() => ({ key: storageKey, items: load(storageKey) }))
   const [isOpen, setIsOpen] = useState(false)
 
+  // render-time reset when the logged-in user changes (React-sanctioned derived-state pattern)
+  if (state.key !== storageKey) {
+    setState({ key: storageKey, items: load(storageKey) })
+  }
+
+  const items = state.items
+  const setItems = (updater) =>
+    setState((prev) => ({ ...prev, items: typeof updater === 'function' ? updater(prev.items) : updater }))
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
-  }, [items])
+    localStorage.setItem(state.key, JSON.stringify(state.items))
+  }, [state])
 
   const addItem = ({ menuItemId, slug, name, image, unitPrice, customizations = [] }, qty = 1) => {
     const key = cartItemKey(menuItemId, customizations)

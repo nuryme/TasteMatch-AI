@@ -5,6 +5,7 @@ import { adminAuth } from '../config/firebase.js'
 import User from '../models/User.js'
 import Coupon from '../models/Coupon.js'
 import { verifyToken } from '../middleware/verifyToken.js'
+import { verifyAdmin } from '../middleware/verifyAdmin.js'
 import { validate } from '../middleware/validate.js'
 import { generateCouponCode } from '../utils/couponCode.js'
 import { authRateLimit } from '../middleware/rateLimit.js'
@@ -62,6 +63,15 @@ router.post('/jwt', validate(jwtBodySchema), async (req, res, next) => {
         referredBy: validReferral ? referralCode : undefined,
       })
     }
+    // single-owner rule: only ADMIN_EMAIL is ever admin, everyone else customer/staff
+    const isOwner = user.email === process.env.ADMIN_EMAIL?.toLowerCase()
+    if (isOwner && user.role !== 'admin') {
+      user.role = 'admin'
+      await user.save()
+    } else if (!isOwner && user.role === 'admin') {
+      user.role = 'customer'
+      await user.save()
+    }
     const birthdayCoupon = await issueBirthdayCoupon(user)
     const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
       expiresIn: SESSION_MS / 1000,
@@ -86,14 +96,50 @@ router.get('/me', verifyToken, async (req, res, next) => {
   }
 })
 
-router.patch('/me', verifyToken, validate(z.object({ allergies: z.array(z.string()) })), async (req, res, next) => {
+const meSchema = z.object({
+  allergies: z.array(z.string()).optional(),
+  favorites: z.array(z.string()).optional(),
+  name: z.string().min(1).optional(),
+})
+
+router.patch('/me', verifyToken, validate(meSchema), async (req, res, next) => {
   try {
-    const user = await User.findByIdAndUpdate(req.user.id, { allergies: req.body.allergies }, { new: true })
+    const user = await User.findByIdAndUpdate(req.user.id, req.body, { new: true })
     if (!user) return res.status(404).json({ message: 'User not found' })
     res.json(user)
   } catch (err) {
     next(err)
   }
 })
+
+// owner-only user management: promote customers to staff and back (admin is env-pinned, never assignable)
+router.get('/users', verifyToken, verifyAdmin, async (req, res, next) => {
+  try {
+    res.json(await User.find({}, 'email name role loyaltyPoints createdAt').sort({ createdAt: -1 }).limit(500))
+  } catch (err) {
+    next(err)
+  }
+})
+
+router.patch(
+  '/users/:id/role',
+  verifyToken,
+  verifyAdmin,
+  validate(z.object({ role: z.enum(['customer', 'staff']) })),
+  async (req, res, next) => {
+    try {
+      const target = await User.findById(req.params.id)
+      if (!target) return res.status(404).json({ message: 'User not found' })
+      if (target.email === process.env.ADMIN_EMAIL?.toLowerCase()) {
+        return res.status(400).json({ message: "The owner's role cannot be changed" })
+      }
+      target.role = req.body.role
+      await target.save()
+      res.json(target)
+    } catch (err) {
+      next(err)
+    }
+  },
+)
 
 export default router

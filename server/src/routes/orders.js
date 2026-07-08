@@ -3,8 +3,8 @@ import { z } from 'zod'
 import Order from '../models/Order.js'
 import MenuItem from '../models/MenuItem.js'
 import User from '../models/User.js'
-import { verifyToken } from '../middleware/verifyToken.js'
-import { verifyAdmin } from '../middleware/verifyAdmin.js'
+import { verifyToken, optionalAuth } from '../middleware/verifyToken.js'
+import { verifyStaff } from '../middleware/verifyStaff.js'
 import { validate } from '../middleware/validate.js'
 import { getSettings } from '../services/settings.service.js'
 import { validateCoupon } from '../services/coupons.service.js'
@@ -28,13 +28,15 @@ const createOrderSchema = z.object({
   reservationId: z.string().optional(),
   couponCode: z.string().optional(),
   useLoyaltyPoints: z.boolean().optional(),
+  guestInfo: z.object({ name: z.string().min(1), email: z.string().email() }).optional(),
 })
 
-router.post('/', verifyToken, validate(createOrderSchema), async (req, res, next) => {
+router.post('/', optionalAuth, validate(createOrderSchema), async (req, res, next) => {
   try {
-    const { items, fulfillment, address, reservationId, couponCode, useLoyaltyPoints } = req.body
-    const user = await User.findById(req.user.id)
-    if (!user) return res.status(404).json({ message: 'User not found' })
+    const { items, fulfillment, address, reservationId, couponCode, useLoyaltyPoints, guestInfo } = req.body
+    const user = req.user ? await User.findById(req.user.id) : null
+    if (req.user && !user) return res.status(404).json({ message: 'User not found' })
+    if (!user && !guestInfo) return res.status(400).json({ message: 'Name and email are required for guest checkout' })
 
     const menuItems = await MenuItem.find({ _id: { $in: items.map((i) => i.menuItemId) } })
     const menuItemsById = new Map(menuItems.map((m) => [String(m._id), m]))
@@ -77,7 +79,7 @@ router.post('/', verifyToken, validate(createOrderSchema), async (req, res, next
     }
 
     let loyaltyRedemption
-    if (useLoyaltyPoints && user.loyaltyPoints >= 100) {
+    if (useLoyaltyPoints && user && user.loyaltyPoints >= 100) {
       const blocks = Math.floor(user.loyaltyPoints / 100)
       const points = blocks * 100
       const amount = Math.min(blocks * 5, subtotal + deliveryFee - discount.amount)
@@ -88,7 +90,8 @@ router.post('/', verifyToken, validate(createOrderSchema), async (req, res, next
 
     const order = await Order.create({
       orderNumber: generateOrderNumber(),
-      userId: user._id,
+      userId: user?._id,
+      guestInfo: user ? undefined : guestInfo,
       items: orderItems,
       subtotal,
       discount,
@@ -127,7 +130,7 @@ router.get('/mine', verifyToken, async (req, res, next) => {
   }
 })
 
-router.get('/', verifyToken, verifyAdmin, async (req, res, next) => {
+router.get('/', verifyToken, verifyStaff, async (req, res, next) => {
   try {
     const filter = {}
     if (req.query.status) filter.status = req.query.status
@@ -141,9 +144,26 @@ router.get('/:id', verifyToken, async (req, res, next) => {
   try {
     const order = await Order.findById(req.params.id)
     if (!order) return res.status(404).json({ message: 'Order not found' })
-    if (String(order.userId) !== req.user.id && req.user.role !== 'admin') {
+    if (String(order.userId) !== req.user.id && !['staff', 'admin'].includes(req.user.role)) {
       return res.status(403).json({ message: 'Forbidden' })
     }
+    res.json(order)
+  } catch (err) {
+    next(err)
+  }
+})
+
+// ponytail: cancel flips status only — Stripe refund for paid orders is a manual step in the dashboard for now
+router.post('/:id/cancel', verifyToken, async (req, res, next) => {
+  try {
+    const order = await Order.findById(req.params.id)
+    if (!order) return res.status(404).json({ message: 'Order not found' })
+    if (String(order.userId) !== req.user.id) return res.status(403).json({ message: 'Forbidden' })
+    if (!['pending_payment', 'paid'].includes(order.status)) {
+      return res.status(400).json({ message: 'This order can no longer be cancelled' })
+    }
+    order.status = 'cancelled'
+    await order.save()
     res.json(order)
   } catch (err) {
     next(err)
@@ -154,7 +174,7 @@ const statusSchema = z.object({
   status: z.enum(['pending_payment', 'paid', 'preparing', 'ready', 'out_for_delivery', 'completed', 'cancelled']),
 })
 
-router.patch('/:id/status', verifyToken, verifyAdmin, validate(statusSchema), async (req, res, next) => {
+router.patch('/:id/status', verifyToken, verifyStaff, validate(statusSchema), async (req, res, next) => {
   try {
     const order = await Order.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true })
     if (!order) return res.status(404).json({ message: 'Order not found' })

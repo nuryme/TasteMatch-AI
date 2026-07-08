@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './axios.js'
+import { useAuth } from '../context/AuthProvider.jsx'
 
 export function useSlots(date) {
   return useQuery({
@@ -17,10 +18,12 @@ export function useCreateReservation() {
 }
 
 export function useMyReservations() {
+  const { user } = useAuth()
   return useQuery({
     queryKey: ['reservations', 'mine'],
     queryFn: () => api.get('/reservations/mine').then((r) => r.data),
     staleTime: 60 * 1000,
+    enabled: Boolean(user),
   })
 }
 

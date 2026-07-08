@@ -1,16 +1,27 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/playfair-display';
 @import '@fontsource-variable/manrope';
 
 @theme {
-  --color-ink: #0b0b0d;
-  --color-ink-soft: #151517;
-  --color-cream: #f4efe6;
-  --color-saffron: #d4a24e;
-  --color-sage: #7a8471;
+  /* Palette matched to the Edem reference: charcoal, silver-white, amber, olive green */
+  --color-ink: #121214;
+  --color-ink-soft: #1c1c1f;
+  --color-cream: #e8e6e1;
+  --color-saffron: #f2b950;
+  --color-sage: #8aa542;
 
-  --font-display: 'Fraunces Variable', serif;
+  --font-display: 'Playfair Display Variable', serif;
   --font-body: 'Manrope Variable', sans-serif;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Tailwind v4 preflight resets buttons to cursor: default — restore pointer */
+button:not(:disabled),
+[role='button']:not(:disabled) {
+  cursor: pointer;
 }
 
 body {

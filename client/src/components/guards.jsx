@@ -15,3 +15,10 @@ export function RequireAdmin({ children }) {
   if (user?.role !== 'admin') return <Navigate to="/" replace />
   return children
 }
+
+export function RequireStaff({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return null
+  if (!['staff', 'admin'].includes(user?.role)) return <Navigate to="/" replace />
+  return children
+}

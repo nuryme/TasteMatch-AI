@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../context/CartProvider.jsx'
+import { cld } from '../../lib/cloudinary.js'
 
 const MotionDiv = motion.div
 const MotionAside = motion.aside
@@ -55,7 +56,7 @@ export default function CartDrawer() {
                 <ul className="space-y-5">
                   {items.map((item) => (
                     <li key={item.key} className="flex gap-3">
-                      <img src={item.image} alt={item.name} width={64} height={64} className="h-16 w-16 rounded-lg object-cover" />
+                      <img src={cld(item.image, 200)} alt={item.name} width={64} height={64} className="h-16 w-16 rounded-lg object-cover" />
                       <div className="flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <p className="font-display">{item.name}</p>

@@ -1,12 +1,11 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import Home from './pages/Home.jsx'
-import { RequireAuth, RequireAdmin } from './components/guards.jsx'
+import { RequireAuth, RequireAdmin, RequireStaff } from './components/guards.jsx'
 
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Register = lazy(() => import('./pages/Register.jsx'))
-const Account = lazy(() => import('./pages/Account.jsx'))
 const About = lazy(() => import('./pages/About.jsx'))
 const Events = lazy(() => import('./pages/Events.jsx'))
 const Reserve = lazy(() => import('./pages/Reserve.jsx'))
@@ -14,8 +13,16 @@ const Menu = lazy(() => import('./pages/Menu.jsx'))
 const MenuItemDetail = lazy(() => import('./pages/MenuItemDetail.jsx'))
 const Checkout = lazy(() => import('./pages/Checkout.jsx'))
 const Assistant = lazy(() => import('./features/ai-assistant/Assistant.jsx'))
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'))
+
+const DashboardLayout = lazy(() => import('./pages/dashboard/DashboardLayout.jsx'))
+const DashboardIndex = lazy(() => import('./pages/dashboard/DashboardIndex.jsx'))
+const MyOrders = lazy(() => import('./pages/dashboard/MyOrders.jsx'))
+const MyReservations = lazy(() => import('./pages/dashboard/MyReservations.jsx'))
+const LoyaltyPage = lazy(() => import('./pages/dashboard/LoyaltyPage.jsx'))
+const Favorites = lazy(() => import('./pages/dashboard/Favorites.jsx'))
+const Preferences = lazy(() => import('./pages/dashboard/Preferences.jsx'))
+const ManageUsers = lazy(() => import('./pages/dashboard/ManageUsers.jsx'))
+
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
 const AdminReservations = lazy(() => import('./pages/admin/AdminReservations.jsx'))
 const AdminReviews = lazy(() => import('./pages/admin/AdminReviews.jsx'))
@@ -38,39 +45,35 @@ export const router = createBrowserRouter([
       { path: '/assistant', element: lazyEl(<Assistant />) },
       { path: '/login', element: lazyEl(<Login />) },
       { path: '/register', element: lazyEl(<Register />) },
+      { path: '/checkout', element: lazyEl(<Checkout />) },
+      { path: '/account', element: <Navigate to="/dashboard" replace /> },
+      { path: '/admin/*', element: <Navigate to="/dashboard" replace /> },
       {
-        path: '/account',
+        path: '/dashboard',
         element: lazyEl(
           <RequireAuth>
-            <Account />
+            <DashboardLayout />
           </RequireAuth>,
         ),
+        children: [
+          { index: true, element: lazyEl(<DashboardIndex />) },
+          // customer
+          { path: 'orders', element: lazyEl(<MyOrders />) },
+          { path: 'reservations', element: lazyEl(<MyReservations />) },
+          { path: 'loyalty', element: lazyEl(<LoyaltyPage />) },
+          { path: 'favorites', element: lazyEl(<Favorites />) },
+          { path: 'preferences', element: lazyEl(<Preferences />) },
+          // staff (+ owner)
+          { path: 'orders-board', element: lazyEl(<RequireStaff><AdminOrders /></RequireStaff>) },
+          { path: 'reservations-board', element: lazyEl(<RequireStaff><AdminReservations /></RequireStaff>) },
+          // owner only
+          { path: 'menu', element: lazyEl(<RequireAdmin><AdminMenu /></RequireAdmin>) },
+          { path: 'reviews', element: lazyEl(<RequireAdmin><AdminReviews /></RequireAdmin>) },
+          { path: 'coupons', element: lazyEl(<RequireAdmin><AdminCoupons /></RequireAdmin>) },
+          { path: 'ai', element: lazyEl(<RequireAdmin><AdminAi /></RequireAdmin>) },
+          { path: 'users', element: lazyEl(<RequireAdmin><ManageUsers /></RequireAdmin>) },
+        ],
       },
-      {
-        path: '/checkout',
-        element: lazyEl(
-          <RequireAuth>
-            <Checkout />
-          </RequireAuth>,
-        ),
-      },
-    ],
-  },
-  {
-    path: '/admin',
-    element: lazyEl(
-      <RequireAdmin>
-        <AdminLayout />
-      </RequireAdmin>,
-    ),
-    children: [
-      { index: true, element: lazyEl(<AdminDashboard />) },
-      { path: 'orders', element: lazyEl(<AdminOrders />) },
-      { path: 'reservations', element: lazyEl(<AdminReservations />) },
-      { path: 'reviews', element: lazyEl(<AdminReviews />) },
-      { path: 'coupons', element: lazyEl(<AdminCoupons />) },
-      { path: 'menu', element: lazyEl(<AdminMenu />) },
-      { path: 'ai', element: lazyEl(<AdminAi />) },
     ],
   },
 ])

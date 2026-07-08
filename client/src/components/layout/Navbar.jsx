@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/AuthProvider.jsx'
 import { useCart } from '../../context/CartProvider.jsx'
+import logo from '../../assets/logo.png'
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -20,10 +21,10 @@ function AuthAction({ user, loading, onNavigate }) {
   return user ? (
     <Link
       onClick={onNavigate}
-      to="/account"
+      to="/dashboard"
       className="inline-block rounded-full border border-cream/20 px-5 py-2 text-sm text-cream hover:border-saffron"
     >
-      Account
+      Dashboard
     </Link>
   ) : (
     <Link onClick={onNavigate} to="/login" className="inline-block rounded-full bg-saffron px-5 py-2 text-sm font-semibold text-ink">
@@ -55,8 +56,8 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-cream/10 bg-ink/95 backdrop-blur">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-        <Link to="/" onClick={() => setOpen(false)} className="font-display text-xl tracking-wide text-cream">
-          Saffron House
+        <Link to="/" onClick={() => setOpen(false)}>
+          <img src={logo} alt="Saffron House" className="h-6 w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">

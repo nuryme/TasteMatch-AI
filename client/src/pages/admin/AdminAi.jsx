@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAdminSettings, useUpdateSettings, useClearAiCache } from '../../api/settings.js'
+import { SkeletonRows } from '../../components/ui/Skeleton.jsx'
 
 function Toggle({ label, checked, onChange }) {
   return (
@@ -21,7 +22,7 @@ export default function AdminAi() {
     if (settings) setAiRules(settings.aiRules || '')
   }, [settings])
 
-  if (isLoading || !settings) return <p className="text-cream/60">Loading settings…</p>
+  if (isLoading || !settings) return <SkeletonRows count={6} className="h-12" />
 
   const toggle = (key) => (value) => updateSettings.mutate({ [key]: value })
 

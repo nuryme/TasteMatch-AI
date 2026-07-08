@@ -1,14 +1,21 @@
 import { useAdminReviews, useToggleReviewApproval } from '../../api/reviews.js'
+import { usePagination } from '../../hooks/usePagination.js'
+import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
+import { SkeletonRows } from '../../components/ui/Skeleton.jsx'
 
 export default function AdminReviews() {
   const { data: reviews = [], isLoading } = useAdminReviews()
   const toggleApproval = useToggleReviewApproval()
+  const pager = usePagination(reviews)
 
-  if (isLoading) return <p className="text-cream/60">Loading reviews…</p>
+  if (isLoading) return <SkeletonRows count={5} className="h-20" />
 
   return (
     <div>
-      <h1 className="font-display text-3xl">Reviews</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-3xl">Reviews</h1>
+        <PageSizeSelect {...pager} />
+      </div>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-cream/50">
@@ -22,7 +29,7 @@ export default function AdminReviews() {
             </tr>
           </thead>
           <tbody>
-            {reviews.map((r) => (
+            {pager.pageItems.map((r) => (
               <tr key={r._id} className="border-b border-cream/5 text-cream/80">
                 <td className="py-3 pr-4">{r.menuItemId?.name || 'Restaurant'}</td>
                 <td className="py-3 pr-4">{r.userId?.name || r.userId?.email || '—'}</td>
@@ -42,6 +49,7 @@ export default function AdminReviews() {
           </tbody>
         </table>
         {reviews.length === 0 && <p className="mt-6 text-cream/60">No reviews yet.</p>}
+        <PaginationControls {...pager} />
       </div>
     </div>
   )

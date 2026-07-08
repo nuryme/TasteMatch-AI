@@ -7,6 +7,10 @@ import {
   useDeleteMenuItem,
   uploadMenuImage,
 } from '../../api/menu.js'
+import { usePagination } from '../../hooks/usePagination.js'
+import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
+import { cld } from '../../lib/cloudinary.js'
+import { SkeletonRows } from '../../components/ui/Skeleton.jsx'
 
 const ALLERGENS = ['peanuts', 'dairy', 'eggs', 'seafood', 'gluten', 'soy']
 const DIET_TAGS = ['vegetarian', 'vegan', 'halal', 'gluten-free', 'high-protein', 'low-calorie']
@@ -183,7 +187,14 @@ function MenuItemDrawer({ item, categories, onClose }) {
         <div>
           <input type="file" accept="image/*" onChange={handleUpload} className="text-xs text-cream/60" />
           {uploading && <p className="mt-1 text-xs text-cream/60">Uploading…</p>}
-          {form.images[0] && <img src={form.images[0]} alt="" className="mt-2 h-24 w-24 rounded-lg object-cover" />}
+          <input
+            type="url"
+            value={form.images[0] || ''}
+            onChange={(e) => setForm((f) => ({ ...f, images: e.target.value ? [e.target.value] : [] }))}
+            placeholder="…or paste an image URL"
+            className="mt-2 w-full rounded-lg border border-cream/20 bg-ink px-3 py-2 text-sm"
+          />
+          {form.images[0] && <img src={cld(form.images[0], 200)} alt="" className="mt-2 h-24 w-24 rounded-lg object-cover" />}
         </div>
 
         <input
@@ -256,13 +267,15 @@ export default function AdminMenu() {
   const deleteItem = useDeleteMenuItem()
   const [editing, setEditing] = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const pager = usePagination(items)
 
-  if (isLoading) return <p className="text-cream/60">Loading menu…</p>
+  if (isLoading) return <SkeletonRows count={6} className="h-14" />
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-display text-3xl">Menu</h1>
+        <PageSizeSelect {...pager} />
         <button
           onClick={() => {
             setEditing(null)
@@ -287,7 +300,7 @@ export default function AdminMenu() {
             </tr>
           </thead>
           <tbody>
-            {items.map((item) => (
+            {pager.pageItems.map((item) => (
               <tr key={item._id} className="border-b border-cream/5 text-cream/80">
                 <td className="py-3 pr-4">{item.name}</td>
                 <td className="py-3 pr-4">{item.categoryId?.name}</td>
@@ -323,6 +336,7 @@ export default function AdminMenu() {
             ))}
           </tbody>
         </table>
+        <PaginationControls {...pager} />
       </div>
 
       {drawerOpen && (

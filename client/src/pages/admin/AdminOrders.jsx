@@ -1,4 +1,7 @@
 import { useAdminOrders, useUpdateOrderStatus } from '../../api/orders.js'
+import { usePagination } from '../../hooks/usePagination.js'
+import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
+import { SkeletonRows } from '../../components/ui/Skeleton.jsx'
 
 const STATUSES = ['pending_payment', 'paid', 'preparing', 'ready', 'out_for_delivery', 'completed', 'cancelled']
 const NEXT_STATUS = {
@@ -11,12 +14,16 @@ const NEXT_STATUS = {
 export default function AdminOrders() {
   const { data: orders = [], isLoading } = useAdminOrders()
   const updateStatus = useUpdateOrderStatus()
+  const pager = usePagination(orders)
 
-  if (isLoading) return <p className="text-cream/60">Loading orders…</p>
+  if (isLoading) return <SkeletonRows count={5} className="h-24" />
 
   return (
     <div>
-      <h1 className="font-display text-3xl">Orders</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-3xl">Orders</h1>
+        <PageSizeSelect {...pager} />
+      </div>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="text-cream/50">
@@ -30,7 +37,7 @@ export default function AdminOrders() {
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => {
+            {pager.pageItems.map((order) => {
               const next = NEXT_STATUS[order.status]
               return (
                 <tr key={order._id} className="border-b border-cream/5 text-cream/80">
@@ -68,6 +75,7 @@ export default function AdminOrders() {
           </tbody>
         </table>
         {orders.length === 0 && <p className="mt-6 text-cream/60">No orders yet.</p>}
+        <PaginationControls {...pager} />
       </div>
     </div>
   )
