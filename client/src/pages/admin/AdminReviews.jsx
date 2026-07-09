@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { useAdminReviews, useToggleReviewApproval } from '../../api/reviews.js'
 import { usePagination } from '../../hooks/usePagination.js'
 import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
@@ -38,7 +39,12 @@ export default function AdminReviews() {
                 <td className="py-3 pr-4">{r.isApproved ? 'Visible' : 'Hidden'}</td>
                 <td className="py-3 pr-4">
                   <button
-                    onClick={() => toggleApproval.mutate({ id: r._id, isApproved: !r.isApproved })}
+                    onClick={() =>
+                      toggleApproval.mutate(
+                        { id: r._id, isApproved: !r.isApproved },
+                        { onSuccess: () => toast.success(r.isApproved ? 'Review hidden' : 'Review shown') },
+                      )
+                    }
                     className="rounded-full border border-cream/30 px-3 py-1 text-xs text-cream/70"
                   >
                     {r.isApproved ? 'Hide' : 'Show'}

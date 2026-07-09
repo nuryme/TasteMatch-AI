@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthProvider.jsx'
 
 const LINKS = {
@@ -35,6 +36,7 @@ export default function DashboardLayout() {
 
   const handleLogout = async () => {
     await logout()
+    toast.success('Logged out')
     navigate('/')
   }
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useSlots, useCreateReservation } from '../api/reservations.js'
 
@@ -33,6 +34,7 @@ export default function Reserve() {
     try {
       const reservation = await createReservation.mutateAsync({ ...form, date, guests: Number(form.guests) })
       setConfirmed(reservation)
+      toast.success('Table booked!')
     } catch (err) {
       setError(err.response?.data?.message || 'Could not book that table.')
     }

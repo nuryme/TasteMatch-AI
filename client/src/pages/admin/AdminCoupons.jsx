@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useAdminCoupons, useCreateCoupon, useUpdateCoupon, useDeleteCoupon } from '../../api/coupons.js'
 import { usePagination } from '../../hooks/usePagination.js'
 import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
@@ -28,6 +29,7 @@ export default function AdminCoupons() {
         ...(form.expiresAt && { expiresAt: form.expiresAt }),
       })
       setForm(emptyForm)
+      toast.success('Coupon created')
     } catch (err) {
       setError(err.response?.data?.message || 'Could not create coupon')
     }
@@ -120,14 +122,22 @@ export default function AdminCoupons() {
                 <td className="py-3 pr-4 capitalize">{c.source}</td>
                 <td className="py-3 pr-4">
                   <button
-                    onClick={() => updateCoupon.mutate({ id: c._id, isActive: !c.isActive })}
+                    onClick={() =>
+                      updateCoupon.mutate(
+                        { id: c._id, isActive: !c.isActive },
+                        { onSuccess: () => toast.success(c.isActive ? 'Coupon deactivated' : 'Coupon activated') },
+                      )
+                    }
                     className={`rounded-full px-3 py-1 text-xs ${c.isActive ? 'border border-sage text-sage' : 'border border-cream/30 text-cream/50'}`}
                   >
                     {c.isActive ? 'Active' : 'Inactive'}
                   </button>
                 </td>
                 <td className="py-3 pr-4">
-                  <button onClick={() => deleteCoupon.mutate(c._id)} className="text-xs text-cream/40 underline">
+                  <button
+                    onClick={() => deleteCoupon.mutate(c._id, { onSuccess: () => toast.success('Coupon deleted') })}
+                    className="text-xs text-cream/40 underline"
+                  >
                     Delete
                   </button>
                 </td>

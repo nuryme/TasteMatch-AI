@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from './AuthProvider.jsx'
 
 const CartContext = createContext(null)
@@ -74,6 +75,7 @@ export function CartProvider({ children }) {
       return [...prev, { key, menuItemId, slug, name, image, unitPrice, customizations, qty }]
     })
     setIsOpen(true)
+    toast.success(`Added ${name} to cart`)
   }
 
   const updateQty = (key, qty) => {

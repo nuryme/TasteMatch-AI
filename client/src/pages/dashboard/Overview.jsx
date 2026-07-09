@@ -75,6 +75,7 @@ export default function Overview() {
       <button
         onClick={async () => {
           await logout()
+          toast.success('Logged out')
           navigate('/')
         }}
         className="mt-12 w-full rounded-full border border-cream/20 py-3 text-cream hover:border-saffron"

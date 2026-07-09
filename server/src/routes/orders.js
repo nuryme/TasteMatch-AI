@@ -133,7 +133,7 @@ router.get('/mine', verifyToken, async (req, res, next) => {
 router.get('/', verifyToken, verifyStaff, async (req, res, next) => {
   try {
     const filter = {}
-    if (req.query.status) filter.status = req.query.status
+    if (typeof req.query.status === 'string') filter.status = req.query.status
     res.json(await Order.find(filter).sort({ createdAt: -1 }).limit(200).populate('userId', 'email name'))
   } catch (err) {
     next(err)

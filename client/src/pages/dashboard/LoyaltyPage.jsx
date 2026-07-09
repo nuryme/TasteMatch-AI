@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthProvider.jsx'
 import { useLoyalty, useRedeemLoyalty } from '../../api/loyalty.js'
 
@@ -23,7 +24,14 @@ export default function LoyaltyPage() {
             <span className="text-2xl text-saffron">{points}</span> points
           </p>
           <button
-            onClick={() => redeemLoyalty.mutate(undefined, { onSuccess: (c) => setRedeemedCode(c.code) })}
+            onClick={() =>
+              redeemLoyalty.mutate(undefined, {
+                onSuccess: (c) => {
+                  setRedeemedCode(c.code)
+                  toast.success(`Coupon ${c.code} added!`)
+                },
+              })
+            }
             disabled={points < 100 || redeemLoyalty.isPending}
             className="rounded-full border border-saffron px-4 py-2 text-sm text-saffron disabled:opacity-40"
           >

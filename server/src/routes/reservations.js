@@ -24,7 +24,7 @@ function generateSlots(startTime, endTime, intervalMinutes) {
 router.get('/slots', async (req, res, next) => {
   try {
     const { date } = req.query
-    if (!date) return res.status(400).json({ message: 'date is required' })
+    if (typeof date !== 'string' || !date) return res.status(400).json({ message: 'date is required' })
 
     const settings = await getSettings()
     const { startTime = '11:00', endTime = '22:00', intervalMinutes = 30, maxPerSlot = 8 } = settings.reservationSlots || {}
@@ -83,7 +83,7 @@ router.get('/mine', verifyToken, async (req, res, next) => {
 router.get('/', verifyToken, verifyStaff, async (req, res, next) => {
   try {
     const filter = {}
-    if (req.query.status) filter.status = req.query.status
+    if (typeof req.query.status === 'string') filter.status = req.query.status
     res.json(await Reservation.find(filter).sort({ date: 1, time: 1 }).limit(200))
   } catch (err) {
     next(err)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { createUserWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
+import { toast } from 'sonner'
 import { auth, googleProvider } from '../lib/firebase.js'
 
 const inputCls =
@@ -22,6 +23,7 @@ export default function Register() {
     setBusy(true)
     try {
       await fn()
+      toast.success('Account created — welcome!')
       navigate('/', { replace: true })
     } catch (err) {
       setError(

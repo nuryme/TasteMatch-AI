@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { useCreateReview } from '../../api/reviews.js'
 
 const REVIEWED_KEY = 'tastematch_reviewed'
@@ -32,6 +33,7 @@ export default function ReviewForm({ orderId, menuItemId, prompt = 'You ordered 
     e.preventDefault()
     try {
       await createReview.mutateAsync({ orderId, menuItemId, rating, text: text || undefined })
+      toast.success('Review submitted — thanks!')
     } catch {
       // 409 = already reviewed elsewhere; either way, stop prompting for this order+item
     }

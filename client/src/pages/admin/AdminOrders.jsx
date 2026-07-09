@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { useAdminOrders, useUpdateOrderStatus } from '../../api/orders.js'
 import { usePagination } from '../../hooks/usePagination.js'
 import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
@@ -48,7 +49,12 @@ export default function AdminOrders() {
                   <td className="py-3 pr-4">
                     <select
                       value={order.status}
-                      onChange={(e) => updateStatus.mutate({ id: order._id, status: e.target.value })}
+                      onChange={(e) =>
+                        updateStatus.mutate(
+                          { id: order._id, status: e.target.value },
+                          { onSuccess: () => toast.success('Order status updated') },
+                        )
+                      }
                       aria-label={`Status for order ${order.orderNumber}`}
                       className="rounded-lg border border-cream/20 bg-ink px-2 py-1 text-xs capitalize"
                     >
@@ -62,7 +68,12 @@ export default function AdminOrders() {
                   <td className="py-3 pr-4">
                     {next && (
                       <button
-                        onClick={() => updateStatus.mutate({ id: order._id, status: next })}
+                        onClick={() =>
+                          updateStatus.mutate(
+                            { id: order._id, status: next },
+                            { onSuccess: () => toast.success('Order status updated') },
+                          )
+                        }
                         className="rounded-full border border-sage px-3 py-1 text-xs text-sage"
                       >
                         Advance →

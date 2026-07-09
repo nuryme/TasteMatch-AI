@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import {
   useCategories,
   useAdminMenuItems,
@@ -120,6 +121,7 @@ function MenuItemDrawer({ item, categories, onClose }) {
       } else {
         await createItem.mutateAsync(payload)
       }
+      toast.success(item?._id ? 'Dish updated' : 'Dish created')
       onClose()
     } catch (err) {
       setError(err.response?.data?.message || 'Could not save item')
@@ -312,7 +314,12 @@ export default function AdminMenu() {
                 </td>
                 <td className="py-3 pr-4">
                   <button
-                    onClick={() => updateItem.mutate({ id: item._id, isAvailable: !item.isAvailable })}
+                    onClick={() =>
+                      updateItem.mutate(
+                        { id: item._id, isAvailable: !item.isAvailable },
+                        { onSuccess: () => toast.success(item.isAvailable ? 'Dish hidden' : 'Dish made available') },
+                      )
+                    }
                     className={`rounded-full px-3 py-1 text-xs ${item.isAvailable ? 'border border-sage text-sage' : 'border border-cream/30 text-cream/50'}`}
                   >
                     {item.isAvailable ? 'Available' : 'Hidden'}
@@ -328,7 +335,10 @@ export default function AdminMenu() {
                   >
                     Edit
                   </button>
-                  <button onClick={() => deleteItem.mutate(item._id)} className="text-xs text-cream/40 underline">
+                  <button
+                    onClick={() => deleteItem.mutate(item._id, { onSuccess: () => toast.success('Dish deleted') })}
+                    className="text-xs text-cream/40 underline"
+                  >
                     Delete
                   </button>
                 </td>

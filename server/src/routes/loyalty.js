@@ -20,14 +20,18 @@ router.get('/mine', verifyToken, async (req, res, next) => {
 
 router.post('/redeem', verifyToken, async (req, res, next) => {
   try {
-    const user = await User.findById(req.user.id)
-    if (!user) return res.status(404).json({ message: 'User not found' })
-    if (user.loyaltyPoints < 100) {
-      return res.status(400).json({ message: 'You need at least 100 points to redeem.' })
+    // atomic guard: a plain read-then-write here would let two concurrent redeem
+    // requests both pass the balance check and take the user's points negative
+    const user = await User.findOneAndUpdate(
+      { _id: req.user.id, loyaltyPoints: { $gte: 100 } },
+      { $inc: { loyaltyPoints: -100 } },
+    )
+    if (!user) {
+      const exists = await User.exists({ _id: req.user.id })
+      return res.status(exists ? 400 : 404).json({
+        message: exists ? 'You need at least 100 points to redeem.' : 'User not found',
+      })
     }
-
-    user.loyaltyPoints -= 100
-    await user.save()
 
     const coupon = await Coupon.create({
       code: generateCouponCode('LOYALTY'),

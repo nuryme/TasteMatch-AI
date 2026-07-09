@@ -26,7 +26,7 @@ router.get('/', async (req, res, next) => {
       req.query
     const filter = { isAvailable: true }
 
-    if (category) {
+    if (typeof category === 'string' && category) {
       const cat = await Category.findOne({ slug: category })
       filter.categoryId = cat ? cat._id : null // unknown slug -> empty result, don't silently ignore
     }
@@ -34,10 +34,10 @@ router.get('/', async (req, res, next) => {
     if (diet.length) filter.dietTags = { $all: diet }
     if (maxPrice) filter.price = { $lte: Number(maxPrice) }
     if (spiceMax !== undefined) filter.spiceLevel = { $lte: Number(spiceMax) }
-    if (mealType) filter.mealTypes = mealType
+    if (typeof mealType === 'string' && mealType) filter.mealTypes = mealType
     const excluded = toArray(excludeAllergens)
     if (excluded.length) filter.allergens = { $nin: excluded }
-    if (search) filter.$text = { $search: search }
+    if (typeof search === 'string' && search) filter.$text = { $search: search }
     if (isSignature === 'true') filter.isSignature = true
     if (isChefsPick === 'true') filter.isChefsPick = true
 

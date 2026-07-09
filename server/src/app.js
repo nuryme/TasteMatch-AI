@@ -21,7 +21,9 @@ import settingsRoutes from './routes/settings.js'
 const app = express()
 
 app.use(helmet())
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }))
+// trim a trailing slash defensively — a stray "/" on CLIENT_URL breaks exact-origin matching in browsers
+const clientOrigin = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '')
+app.use(cors({ origin: clientOrigin, credentials: true }))
 app.use(cookieParser())
 // webhook needs the raw body for Stripe signature verification, so it's mounted before express.json()
 app.use('/api/payments', paymentsRoutes)

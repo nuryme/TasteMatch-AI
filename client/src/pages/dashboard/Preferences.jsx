@@ -11,7 +11,10 @@ export default function Preferences() {
 
   const toggle = (allergen) => {
     const next = allergies.includes(allergen) ? allergies.filter((a) => a !== allergen) : [...allergies, allergen]
-    updateMe.mutate({ allergies: next }, { onError: () => toast.error('Could not save — try again.') })
+    updateMe.mutate(
+      { allergies: next },
+      { onSuccess: () => toast.success('Preferences saved'), onError: () => toast.error('Could not save — try again.') },
+    )
   }
 
   return (

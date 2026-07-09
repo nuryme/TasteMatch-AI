@@ -74,6 +74,7 @@ router.post('/jwt', validate(jwtBodySchema), async (req, res, next) => {
     }
     const birthdayCoupon = await issueBirthdayCoupon(user)
     const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+      algorithm: 'HS256',
       expiresIn: SESSION_MS / 1000,
     })
     res.cookie('token', token, cookieOpts).json({ ...user.toObject(), birthdayCoupon })

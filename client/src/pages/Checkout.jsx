@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Elements } from '@stripe/react-stripe-js'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { useCart } from '../context/CartProvider.jsx'
 import { useAuth } from '../context/AuthProvider.jsx'
 import { useCreateOrder } from '../api/orders.js'
@@ -196,7 +197,13 @@ export default function Checkout() {
                 if (!couponCode) return
                 validateCoupon.mutate(
                   { code: couponCode, subtotal },
-                  { onSuccess: setCouponResult, onError: () => setCouponResult({ valid: false, message: 'Could not check that code' }) },
+                  {
+                    onSuccess: (result) => {
+                      setCouponResult(result)
+                      if (result.valid) toast.success('Coupon applied')
+                    },
+                    onError: () => setCouponResult({ valid: false, message: 'Could not check that code' }),
+                  },
                 )
               }}
               placeholder="Coupon code"
@@ -243,6 +250,7 @@ export default function Checkout() {
               onSuccess={() => {
                 clear()
                 setConfirmedOrder(checkoutData)
+                toast.success('Order placed!')
               }}
             />
           </Elements>

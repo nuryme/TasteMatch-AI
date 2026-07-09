@@ -14,7 +14,10 @@ export default function ManageUsers() {
   const change = (id, role) =>
     setRole.mutate(
       { id, role },
-      { onError: (err) => toast.error(err.response?.data?.message || 'Could not update role') },
+      {
+        onSuccess: () => toast.success(`Role updated to ${role}`),
+        onError: (err) => toast.error(err.response?.data?.message || 'Could not update role'),
+      },
     )
 
   return (

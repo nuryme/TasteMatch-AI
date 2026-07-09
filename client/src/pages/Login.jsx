@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth'
+import { toast } from 'sonner'
 import { auth, googleProvider } from '../lib/firebase.js'
 
 const inputCls =
@@ -18,6 +19,7 @@ export default function Login() {
     setBusy(true)
     try {
       await fn()
+      toast.success('Welcome back!')
       navigate(from, { replace: true })
     } catch (err) {
       setError(err.code === 'auth/invalid-credential' ? 'Wrong email or password.' : 'Sign-in failed. Try again.')

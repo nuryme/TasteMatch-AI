@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import { toast } from 'sonner'
 import { useMenuItem, useMenuItems } from '../api/menu.js'
 import { useUpsell, useReviewSummary } from '../api/ai.js'
 import { useReviews } from '../api/reviews.js'
@@ -20,7 +21,10 @@ function FavoriteButton({ menuItemId }) {
   const favorites = (user.favorites || []).map(String)
   const isFavorite = favorites.includes(menuItemId)
   const toggle = () =>
-    updateMe.mutate({ favorites: isFavorite ? favorites.filter((f) => f !== menuItemId) : [...favorites, menuItemId] })
+    updateMe.mutate(
+      { favorites: isFavorite ? favorites.filter((f) => f !== menuItemId) : [...favorites, menuItemId] },
+      { onSuccess: () => toast.success(isFavorite ? 'Removed from favorites' : 'Saved to favorites') },
+    )
 
   return (
     <button

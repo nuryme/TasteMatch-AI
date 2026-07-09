@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { toast } from 'sonner'
 import { useAuth } from '../../context/AuthProvider.jsx'
 import { useMenuItems } from '../../api/menu.js'
 import { useUpdateMe } from '../../api/users.js'
@@ -12,7 +13,11 @@ export default function Favorites() {
   const favoriteIds = (user.favorites || []).map(String)
   const favorites = allItems.filter((i) => favoriteIds.includes(i._id))
 
-  const remove = (id) => updateMe.mutate({ favorites: favoriteIds.filter((f) => f !== id) })
+  const remove = (id) =>
+    updateMe.mutate(
+      { favorites: favoriteIds.filter((f) => f !== id) },
+      { onSuccess: () => toast.success('Removed from favorites') },
+    )
 
   return (
     <main>

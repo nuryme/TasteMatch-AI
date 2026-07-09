@@ -59,7 +59,7 @@ router.post('/', verifyToken, validate(createReviewSchema), async (req, res, nex
 router.get('/', async (req, res, next) => {
   try {
     const { itemId } = req.query
-    const filter = { isApproved: true, menuItemId: itemId || null }
+    const filter = { isApproved: true, menuItemId: typeof itemId === 'string' && itemId ? itemId : null }
     res.json(await Review.find(filter).sort({ createdAt: -1 }).populate('userId', 'name'))
   } catch (err) {
     next(err)

@@ -1,3 +1,4 @@
+import { toast } from 'sonner'
 import { useAdminReservations, useUpdateReservationStatus } from '../../api/reservations.js'
 import { usePagination } from '../../hooks/usePagination.js'
 import PaginationControls, { PageSizeSelect } from '../../components/ui/PaginationControls.jsx'
@@ -45,7 +46,12 @@ export default function AdminReservations() {
                 <td className="py-3 pr-4">
                   <select
                     value={r.status}
-                    onChange={(e) => updateStatus.mutate({ id: r._id, status: e.target.value })}
+                    onChange={(e) =>
+                      updateStatus.mutate(
+                        { id: r._id, status: e.target.value },
+                        { onSuccess: () => toast.success('Reservation status updated') },
+                      )
+                    }
                     aria-label={`Status for ${r.name}'s reservation`}
                     className="rounded-lg border border-cream/20 bg-ink px-2 py-1 text-xs capitalize"
                   >
@@ -60,13 +66,23 @@ export default function AdminReservations() {
                   {r.status === 'pending' && (
                     <div className="flex gap-2">
                       <button
-                        onClick={() => updateStatus.mutate({ id: r._id, status: 'confirmed' })}
+                        onClick={() =>
+                          updateStatus.mutate(
+                            { id: r._id, status: 'confirmed' },
+                            { onSuccess: () => toast.success('Reservation confirmed') },
+                          )
+                        }
                         className="rounded-full border border-sage px-3 py-1 text-xs text-sage"
                       >
                         Confirm
                       </button>
                       <button
-                        onClick={() => updateStatus.mutate({ id: r._id, status: 'declined' })}
+                        onClick={() =>
+                          updateStatus.mutate(
+                            { id: r._id, status: 'declined' },
+                            { onSuccess: () => toast.success('Reservation declined') },
+                          )
+                        }
                         className="rounded-full border border-cream/30 px-3 py-1 text-xs text-cream/60"
                       >
                         Decline
