@@ -2,7 +2,7 @@
 
 **TasteMatch AI** is a full-stack, AI-powered website + growth platform built for a single restaurant. The demo brand is **Saffron House** — a modern halal-friendly fusion restaurant — but the codebase is intentionally brand-agnostic: reskin the seed data, copy, and Cloudinary images and it's ready for a different restaurant with no structural changes.
 
-It's a portfolio-grade build: production patterns, real payment processing (Stripe test mode), a real AI layer (Gemini) with caching/rate-limiting/fallbacks, and a real owner-facing admin dashboard — all running on free-tier infrastructure.
+It's a portfolio-grade build: production patterns, real payment processing (Stripe test mode), a real AI layer (Gemini) with caching/rate-limiting/fallbacks, and role-based dashboards for front-of-house staff and the owner — all running on free-tier infrastructure.
 
 **Live demo:**
 - Client: https://taste-match-ai-m1uf.vercel.app
@@ -36,11 +36,15 @@ It's a portfolio-grade build: production patterns, real payment processing (Stri
 
 ## What This Project Does
 
-TasteMatch AI is a complete restaurant website with two sides:
+TasteMatch AI is a complete restaurant website with three sides, all served from the same app and split by role:
 
 **For customers** — browse the menu, get AI-generated dish recommendations from a card-based preference wizard, search the menu in plain English, add items to a cart, check out with delivery/pickup/dine-in options via Stripe, reserve a table, leave reviews (with AI-generated summaries per dish), and earn loyalty points on every order.
 
-**For the restaurant owner** — a full admin dashboard to manage the menu (with direct-to-Cloudinary image upload), track and update orders in real time, manage reservations, moderate reviews, configure coupons, tune the AI's behavior with free-text rules, and see analytics (revenue, top sellers, peak hours) via MongoDB aggregation pipelines.
+**For front-of-house staff** — a lightweight operations dashboard limited to what a shift worker actually needs day-to-day: today's orders board (advance status as food is prepared/served) and the reservations board (confirm/decline bookings). No access to the menu, coupons, AI settings, or other customers' accounts.
+
+**For the restaurant owner** — everything staff has, plus a full admin dashboard to manage the menu (with direct-to-Cloudinary image upload), moderate reviews, configure coupons, tune the AI's behavior with free-text rules, promote/demote customers to staff, and see analytics (revenue, top sellers, peak hours) via MongoDB aggregation pipelines.
+
+All three roles share one `/dashboard` route — the sidebar links shown are simply filtered by the logged-in user's role.
 
 ## Key Features
 
@@ -54,14 +58,19 @@ TasteMatch AI is a complete restaurant website with two sides:
 - 🎁 **Loyalty program** — earn points per dollar spent, redeem for coupons, birthday and referral bonuses
 - 🏠 **Personalized homepage** — returning customers see "Last time you ordered X — today try Y"
 
+### Staff-facing (Staff Dashboard)
+- 📦 **Today's Orders board** — live order queue with one-click status advancement (`pending_payment → paid → preparing → ready → out_for_delivery/completed`)
+- 📅 **Reservations board** — confirm or decline incoming bookings
+- 🔒 Scoped access only — staff accounts can't touch the menu, coupons, AI settings, reviews, or other users; promoted/demoted by the owner from Manage Users
+
 ### Owner-facing (Admin Dashboard)
+- Everything in the Staff Dashboard, plus:
 - 📋 Menu CRUD with signed direct-to-Cloudinary upload
-- 📦 Orders board with one-click status advancement
-- 📅 Reservations queue (confirm/decline)
 - 💬 Review moderation (hide/show)
 - 🏷️ Coupon management
 - 📊 Analytics dashboard — revenue, order volume, top/least sellers, peak hours (charted with Recharts)
 - ⚙️ AI Settings — master on/off toggle, free-text prompt rules editor, highlight toggles, cache clearing
+- 👥 **Manage Users** — promote a customer to staff (or back), view every account and join date. The owner role itself is env-pinned (`ADMIN_EMAIL`) and can't be reassigned from the UI
 
 ## Tech Stack
 
@@ -109,11 +118,11 @@ The server's `vercel.json` rewrites every request to `api/index.js`, which just 
 
 1. User signs in with Firebase (email/password or Google) on the client.
 2. Client POSTs the Firebase ID token to `POST /api/auth/jwt`.
-3. Server verifies the token via Firebase Admin, upserts the user in MongoDB (default role `customer`), signs its own JWT, and sets it as an `httpOnly`, `secure` cookie.
-4. Every protected route reads that cookie (`verifyToken` middleware), with `verifyAdmin` layered on top for owner-only routes.
+3. Server verifies the token via Firebase Admin, upserts the user in MongoDB (default role `customer`), signs its own JWT, and sets it as an `httpOnly`, `secure` cookie. On every sign-in, the server also checks the user's email against `ADMIN_EMAIL` — the single owner account is always promoted (or demoted, if the env var ever changes) automatically, so `admin` is never assignable through the UI.
+4. Every protected route reads that cookie (`verifyToken` middleware), with `verifyStaff` (staff or admin) or `verifyAdmin` (owner only) layered on top depending on the route.
 5. The cookie is re-minted on every page load via Firebase's `onAuthStateChanged`, so its 5-hour expiry is just an idle ceiling, not a hard logout timer.
 
-Roles are `customer` and `admin` (the restaurant owner is `admin` in this single-restaurant build). Role checks live entirely in middleware so a future multi-tenant version wouldn't need a rewrite.
+Three roles: `customer`, `staff`, and `admin`. The owner (`admin`) can promote any customer to `staff` (and back) from the Manage Users screen — staff gets operational access (orders + reservations boards) without the ability to touch the menu, coupons, AI rules, or other accounts. Role checks live entirely in middleware/route guards so a future multi-tenant version wouldn't need a rewrite.
 
 ### AI Layer
 
@@ -143,6 +152,8 @@ TasteMatch AI/
 │   │   ├── api/            axios instance + TanStack Query hooks per resource
 │   │   ├── components/     ui/ (buttons, cards, skeletons), layout/, feature folders
 │   │   ├── pages/          route components (all lazy-loaded)
+│   │   │   ├── dashboard/  shared shell + role-filtered nav (customer/staff/admin), customer-only screens
+│   │   │   └── admin/      orders/reservations boards (staff+admin), menu/coupons/reviews/AI (admin only)
 │   │   ├── features/       ai-assistant/, cart/, checkout/, reservations/, loyalty/
 │   │   ├── context/        AuthProvider, CartProvider (localStorage-persisted)
 │   │   ├── lib/             firebase.js, Cloudinary URL helper, utils
@@ -255,15 +266,15 @@ The project deploys as **two separate Vercel projects from the same GitHub repo*
 
 ## API Reference
 
-Base path: `/api`. 🔒 = requires auth cookie, 👑 = requires `admin` role.
+Base path: `/api`. 🔒 = requires auth cookie, 🧑‍🍳 = requires `staff` or `admin` role, 👑 = requires `admin` role only.
 
 | Resource | Endpoints |
 |---|---|
-| **Auth** | `POST /auth/jwt` · `POST /auth/logout` · `GET /auth/me` 🔒 |
+| **Auth** | `POST /auth/jwt` · `POST /auth/logout` · `GET /auth/me` 🔒 · `PATCH /auth/me` 🔒 · `GET /auth/users` 👑 · `PATCH /auth/users/:id/role` 👑 (promote/demote `customer` ⇄ `staff`; the owner's own role can't be changed) |
 | **Menu** | `GET /menu` (filters: category, dietTags, maxPrice, spiceMax, mealType, excludeAllergens, search, sort) · `GET /menu/:slug` · `GET /categories` · `POST/PATCH/DELETE /menu` 👑 · `POST/PATCH /categories` 👑 · `POST /menu/upload-signature` 👑 |
 | **AI** (rate-limited) | `POST /ai/recommend` · `POST /ai/search` · `GET /ai/upsell/:menuItemId` · `GET /ai/review-summary?itemId=` · `GET /ai/home-recommendation` 🔒 |
-| **Orders / Payments** | `POST /orders` 🔒 · `POST /payments/webhook` · `GET /orders/mine` 🔒 · `GET /orders/:id` 🔒 · `GET /orders` 👑 · `PATCH /orders/:id/status` 👑 |
-| **Reservations** | `POST /reservations` · `GET /reservations/mine` 🔒 · `GET /reservations` 👑 · `PATCH /reservations/:id/status` 👑 |
+| **Orders / Payments** | `POST /orders` 🔒 · `POST /payments/webhook` · `GET /orders/mine` 🔒 · `GET /orders/:id` 🔒 · `GET /orders` 🧑‍🍳 · `PATCH /orders/:id/status` 🧑‍🍳 |
+| **Reservations** | `POST /reservations` · `GET /reservations/mine` 🔒 · `GET /reservations` 🧑‍🍳 · `PATCH /reservations/:id/status` 🧑‍🍳 |
 | **Reviews** | `POST /reviews` 🔒 · `GET /reviews?itemId=` · `PATCH /reviews/:id/approve` 👑 |
 | **Coupons / Loyalty** | `POST /coupons/validate` 🔒 · CRUD `/coupons` 👑 · `GET /loyalty/mine` 🔒 · `POST /loyalty/redeem` 🔒 |
 | **Analytics** 👑 | `GET /analytics/summary?range=` · `GET /analytics/top-items?range=` · `GET /analytics/peak-hours?range=` |
