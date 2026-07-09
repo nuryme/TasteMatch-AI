@@ -32,7 +32,7 @@ function FavoriteButton({ menuItemId }) {
       disabled={updateMe.isPending}
       aria-pressed={isFavorite}
       aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-      className={`text-2xl leading-none transition-colors ${isFavorite ? 'text-saffron' : 'text-cream/40 hover:text-saffron'}`}
+      className={`text-4xl leading-none transition-colors ${isFavorite ? 'text-saffron' : 'text-cream/40 hover:text-saffron'}`}
     >
       {isFavorite ? '♥' : '♡'}
     </button>
@@ -112,17 +112,18 @@ function UpsellStrip({ menuItemId }) {
       <h2 className="text-sm uppercase tracking-wide text-cream/50">Goes well with</h2>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {picks.map(({ item, hook }) => (
-          <div key={item._id} className="rounded-xl border border-cream/10 bg-ink-soft p-4">
-            <div className="flex items-start justify-between gap-2">
-              <p className="font-display">{item.name}</p>
+          <div key={item._id} className="flex flex-col rounded-xl border border-cream/10 bg-ink-soft p-4">
+            {/* fixed-height rows so every card's name/hook/button align across the row */}
+            <div className="flex h-12 items-start justify-between gap-2">
+              <p className="line-clamp-2 font-display">{item.name}</p>
               <span className="whitespace-nowrap text-sm text-saffron">${item.price.toFixed(2)}</span>
             </div>
-            <p className="mt-1 text-xs text-cream/50">{hook}</p>
+            <p className="mt-1 line-clamp-2 h-8 text-xs text-cream/50">{hook}</p>
             <button
               onClick={() =>
                 addItem({ menuItemId: item._id, slug: item.slug, name: item.name, image: item.images?.[0], unitPrice: item.price })
               }
-              className="mt-3 w-full rounded-full border border-saffron px-3 py-1.5 text-xs text-saffron"
+              className="mt-4 w-full rounded-full border border-saffron px-3 py-1.5 text-xs text-saffron"
             >
               Add to cart
             </button>
@@ -220,10 +221,7 @@ export default function MenuItemDetail() {
         <img src={cld(item.images?.[0], 800)} alt={item.name} width={1200} height={675} className="h-full w-full object-cover" />
       </div>
       <div className="mt-8 flex items-start justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="font-display text-4xl">{item.name}</h1>
-          <FavoriteButton menuItemId={item._id} />
-        </div>
+        <h1 className="font-display text-4xl">{item.name}</h1>
         <span className="whitespace-nowrap text-2xl text-saffron">${unitPrice.toFixed(2)}</span>
       </div>
       <p className="mt-4 max-w-2xl text-cream/70">{item.description}</p>
@@ -291,6 +289,7 @@ export default function MenuItemDetail() {
         <button onClick={handleAddToCart} className="flex-1 rounded-full bg-saffron px-6 py-3 font-semibold text-ink">
           {added ? 'Added ✓' : `Add to cart — $${(unitPrice * qty).toFixed(2)}`}
         </button>
+        <FavoriteButton menuItemId={item._id} />
       </div>
 
       <UpsellStrip menuItemId={item._id} />

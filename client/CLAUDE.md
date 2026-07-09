@@ -21,6 +21,7 @@ Layout & motion:
 - Motion whispers: Framer Motion `LazyMotion` + `domAnimation`, transform/opacity ONLY, respect `prefers-reduced-motion`. No scroll-triggered fade-up spam.
 - Mobile layouts designed separately, not shrunk desktop.
 - Imagery: AI-generated dish set, one art direction (dark moody background, consistent lighting/plating). Upload to Cloudinary.
+- **Card grids (any repeated card — dish cards, upsell picks, etc.): every row must share a fixed height across cards** (name, description/hook, tags, footer/button), so rows line up on the same baseline regardless of content length. Use a fixed-height row (`h-12`, `line-clamp-2`, etc.) per field, flex-col the card, and `mt-auto` the footer/button. See `DishCard` in `Menu.jsx` for the reference pattern.
 
 ## Structure
 
